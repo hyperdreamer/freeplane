@@ -592,24 +592,7 @@ public class UITools {
     }
 
 	public static BasicStroke createStroke(float width, final int[] dash, int join) {
-		final float[] fdash = dashToFloats(dash);
-		final BasicStroke stroke = new BasicStroke(width, BasicStroke.CAP_BUTT, join, 1f, fdash, 0f);
-        return stroke;
-	}
-
-	private static float[] dashToFloats(final int[] dash) {
-		final float[] fdash;
-    	if(dash  != null && dash.length > 0){
-    		fdash = new float[dash.length];
-    		int i = 0;
-    		for(float d : dash){
-    			fdash[i++] = d * FONT_SCALE_FACTOR;
-    		}
-    	}
-    	else{
-    		fdash = null;
-    	}
-		return fdash;
+		return DEFAULT_SCALER.createStroke(width, dash, join);
 	}
 
 	public static void repaintAll(Container root) {
@@ -697,21 +680,29 @@ public class UITools {
 	}
 
 	public static final float FONT_SCALE_FACTOR;
+	public static final UIScaler DEFAULT_SCALER;
 
 	static {
 		float factor = Defaults.DEFAULT_FONT_SCALING_FACTOR;
 		try {
-	        factor = UITools.getScaleFactor();
+	        factor = UITools.getScaleFactor(ResourceController.getResourceController());
 	        LengthUnit.setScalingFactor(factor);
         }
         catch (Exception e) {
         }
 		FONT_SCALE_FACTOR = factor > 0 ? factor :Defaults.DEFAULT_FONT_SCALING_FACTOR;
+		DEFAULT_SCALER = new UIScaler(FONT_SCALE_FACTOR);
 	}
 	private static JTabbedPane FREEPLANE_TABBED_PANEL;
 
-	private static float getScaleFactor() {
-			final ResourceController resourceController = ResourceController.getResourceController();
+    static float getScaleFactor(ResourceController resourceController) {
+        if (Boolean.getBoolean("org.freeplane.windows.nativeDpiScaling")) {
+            if (!Compat.isJavaVersionLessThan(Compat.JAVA_VERSION_15)) {
+                OptionPanelBuilder.hidePropertyByDefault(MONITOR_SIZE_INCHES_PROPERTY);
+            }
+            // Convert points to logical pixels; Java applies the monitor DPI scale when painting.
+            return 96f / 72f * resourceController.getIntProperty("display_scale") / 100f;
+        }
 			int windowX = resourceController.getIntProperty("appwindow_x", 0);
 			int windowY = resourceController.getIntProperty("appwindow_y", 0);
 			final GraphicsConfiguration graphicsConfiguration = findGraphicsConfiguration(windowX, windowY);
@@ -755,7 +746,7 @@ public class UITools {
 	}
 
 	public static Font scale(Font font) {
-		return font.deriveFont(font.getSize2D()*FONT_SCALE_FACTOR);
+		return DEFAULT_SCALER.scale(font);
 	}
 
 	public static Font scaleUI(Font font) {

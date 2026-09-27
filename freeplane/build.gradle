@@ -53,6 +53,9 @@ test {
  		sourceSets.editor.resources.sourceDirectories +
  		sourceSets.external.resources.sourceDirectories
 
+	jvmArgs '--add-exports=java.desktop/sun.awt=ALL-UNNAMED',
+		'--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED'
+
     dependsOn createEmojiList
 }
 

@@ -138,7 +138,6 @@ public class NodeView extends JComponent implements INodeView, EdgeColorContext 
         catch(Exception e){/**/}
         PAINT_DEBUG_INFO = paintDebugInfo;
     }
-    static private int maxToolTipWidth;
     private AttributeView attributeView;
     private JComponent contentPane;
     private MainView mainView;
@@ -743,19 +742,6 @@ public class NodeView extends JComponent implements INodeView, EdgeColorContext 
 
     public MapView getMap() {
         return map;
-    }
-
-    public int getMaxToolTipWidth() {
-        if (maxToolTipWidth == 0) {
-            try {
-                maxToolTipWidth = ResourceController.getResourceController().getIntProperty(
-                    "toolTipManager.max_tooltip_width", 600);
-            }
-            catch (final NumberFormatException e) {
-                maxToolTipWidth = 600;
-            }
-        }
-        return maxToolTipWidth;
     }
 
     public NodeModel getNode() {
@@ -2066,7 +2052,7 @@ public class NodeView extends JComponent implements INodeView, EdgeColorContext 
         final ModeController modeController = getMap().getModeController();
         if(TagLocation.UNDER_NODES == getMap().getTagLocation()){
             IconController iconController = IconController.getController(modeController);
-            final List<TagIcon> tagIcons = iconController.getTagIcons(viewedNode);
+            final List<TagIcon> tagIcons = iconController.getTagIcons(viewedNode, map::resolveFont);
             MapViewIconListComponent component = (MapViewIconListComponent) getContent(NodeView.TAG_VIEWER_POSITION);
             if(component == null && tagIcons.isEmpty())
                 return;

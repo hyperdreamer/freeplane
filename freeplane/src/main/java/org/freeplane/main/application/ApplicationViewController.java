@@ -34,6 +34,7 @@ import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
+import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -271,11 +272,14 @@ class ApplicationViewController extends FrameController {
 		}
 		if(Compat.isMacOsX()) {
 	        System.setProperty("apple.laf.useScreenMenuBar", "true");
+            FrameMenuBarInstaller.install(menuComponent, menuBar);
             menuComponent.setJMenuBar(menuBar);
             System.setProperty("apple.laf.useScreenMenuBar", "false");
         }
-	    else
+	    else {
+            FrameMenuBarInstaller.install(menuComponent, menuBar);
 	    	menuComponent.setJMenuBar(menuBar);
+        }
 	}
 
 	/*
@@ -284,8 +288,8 @@ class ApplicationViewController extends FrameController {
 	 */
 	@Override
 	public void setTitle(final String frameTitle) {
-		mainFrame.setTitle(frameTitle);
-		mapViewWindows.setTitle();
+        if (!frameTitle.equals(mainFrame.getTitle()))
+		    mainFrame.setTitle(frameTitle);
 	}
 
 	@Override
@@ -365,8 +369,19 @@ class ApplicationViewController extends FrameController {
 		Compat.registerFullScreenListener(frame);
 	}
 
-	public void openMapsOnStart() {
+
+	public void showMapAtItsPreviousTab(File file) {
+	    if (file != null)
+	        mapViewWindows.showAtPlaceholder(file);
+	}
+
+	public void closeNotRestoredMapPlaceholders() {
+	    mapViewWindows.closePlaceholders();
+	}
+
+	public List<URL> openMapsOnStart() {
 	    mapViewWindows.loadLayout();
+	    return mapViewWindows.takeNotRestoredMapUrls();
     }
 
 	public void focusTo(MapView currentMapView, Runnable onFocus) {

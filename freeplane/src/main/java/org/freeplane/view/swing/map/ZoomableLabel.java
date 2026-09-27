@@ -23,6 +23,7 @@ import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.StyleSheet;
 
 import org.freeplane.core.resources.ResourceController;
+import org.freeplane.core.ui.components.html.ScaledHTML;
 import org.freeplane.core.util.HtmlUtils;
 import org.freeplane.core.util.LogUtils;
 import org.freeplane.features.mode.ModeController;
@@ -83,6 +84,12 @@ public class ZoomableLabel extends JLabel {
 	protected MapView getMap() {
 		return getNodeView().getMap();
 	}
+
+    void setViewFont(Font font) {
+        MapView map = getMap();
+        ScaledHTML.setFontResolver(this, font, map.fontResolver());
+        setFont(map.resolveFont(font));
+    }
 
 	@Override
 	public void paint(final Graphics g) {
@@ -290,27 +297,21 @@ public class ZoomableLabel extends JLabel {
 		this.minimumWidth = minimumWidth;
 	}
 
-	protected int limitWidth(int width, int borderWidth) {
-		final int minimumWidth = getMinimumWidth() + 2 * borderWidth;
-		final int maximumWidth = getMaximumWidth();
-		if(width < minimumWidth)
-			return Math.min(minimumWidth, maximumWidth);
-		else if(width > maximumWidth)
-			return maximumWidth;
-		else
-			return width;
-	}
+    protected int limitWidth(int width, int borderWidth) {
+        return (int) limitWidth((double) width, borderWidth);
+    }
 
-	protected double limitWidth(double width, int borderWidth) {
-		final int minimumWidth = getMinimumWidth() + 2 * borderWidth;
-		final int maximumWidth = getMaximumWidth();
-		if(width < minimumWidth)
-			return Math.min(minimumWidth, maximumWidth);
-		else if(width > maximumWidth)
-			return maximumWidth;
-		else
-			return width;
-	}
+    protected double limitWidth(double width, int borderWidth) {
+        double preferred = Math.max(width, getMinimumWidth() + 2 * borderWidth);
+        return preferred > getMaximumWidth() && requiresMoreThanWrappingWidth()
+                ? preferred : Math.min(preferred, getMaximumWidth());
+    }
+
+    boolean requiresMoreThanWrappingWidth() {
+        Object renderer = getClientProperty(BasicHTML.propertyKey);
+        return !isPreferredSizeSet() && getTextRenderingIcon() == null && renderer instanceof ScaledHTML.Renderer
+                && ((ScaledHTML.Renderer) renderer).requiresMoreThanWrappingWidth();
+    }
 
 	public Color getUnselectedForeground() {
 		return super.getForeground();

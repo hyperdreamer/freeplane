@@ -41,6 +41,7 @@ public class ScaledEditorKit extends HTMLEditorKit {
 	private static StyleSheet defaultStyles;
 
     private static final ViewFactory defaultFactory = new SHTMLFactory();
+    private final Float fontScale;
 
     /**
      * Fetch a factory that is suitable for producing
@@ -53,7 +54,13 @@ public class ScaledEditorKit extends HTMLEditorKit {
         return defaultFactory;
     }
 
-	protected ScaledEditorKit() {}
+    protected ScaledEditorKit() {
+        fontScale = null;
+    }
+
+    ScaledEditorKit(float fontScale) {
+        this.fontScale = fontScale;
+    }
 
 	/**
 	 * Overriden to return our own slimmed down style sheet.
@@ -76,7 +83,7 @@ public class ScaledEditorKit extends HTMLEditorKit {
 	@Override
 	public Document createDefaultDocument() {
 		StyleSheet styles = getStyleSheet();
-		StyleSheet ss = new ScaledStyleSheet();
+        StyleSheet ss = fontScale == null ? new ScaledStyleSheet() : new ScaledStyleSheet(fontScale);
 		ss.addStyleSheet(styles);
 		HTMLDocument doc = new HTMLDocument(ss);
 		doc.setParser(getParser());
@@ -99,9 +106,9 @@ public class ScaledEditorKit extends HTMLEditorKit {
 
 	public Document createDefaultDocument(JLabel c) {
 		StyleSheet defaultstyles = getStyleSheet();
-		StyleSheet ss = new ScaledStyleSheet();
+		StyleSheet ss = new ScaledStyleSheet(ScaledHTML.fontResolver(c), true);
 		ss.addStyleSheet(defaultstyles);
-		Font font = c.getFont();
+		Font font = ScaledHTML.originalFont(c);
 		Color foreground = c.getForeground();
 		StyleSheet ownStyles = new StyleSheet();
 		ownStyles.addRule(new StringBuffer("body {").append(new CssRuleBuilder()
