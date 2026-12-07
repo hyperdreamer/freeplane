@@ -17,7 +17,7 @@ The accepted source and test surface is `freeplane/src/main/java/org/freeplane/c
 | D3 | Measure client origin and outer geometry from one native observation. | Tie shell identity, translation, geometry, extents, and graphics transform to one X11 acquisition. |
 | D4 | Add work only for an admitted full-maximized-to-normal X11 transition. | Keep component and legacy deferred processing on their existing outer-geometry path. |
 | D5 | Keep notification history independent of actual-state bookkeeping. | Leave history provisional until the first changing state notification, then apply the exact old-to-new chain. |
-| D6 | Bound each restore episode and its timers. | Limit all client-origin observation triples to eleven and origin refresh pairs to one. |
+| D6 | Bound each restore episode and its timers. | Limit all client-origin observation triples to eleven and origin refresh pairs to one. Exercise stale-target eligibility at counts nine and ten to verify reservation of the final and post-refresh checks. |
 | D7 | Use a one-logical-pixel size change to force a native peer operation. | Preserve the current absolute x/y and restore the exact original rectangle after the intermediate request. |
 | D8 | Require runtime causal evidence before claiming the cause is verified. | Distinguish compatibility runs from baseline/candidate/suppressed-refresh causal evidence. |
 
@@ -257,6 +257,8 @@ All new entry-point tests live in `FrameResynchronizerTest.java`. They run on th
 | Origin unavailable on the first triple, then two stable available ticks, pair, and convergence | 5 | 10 | 5 | 2 | 1 |
 | Root becomes matched on the final-pre-request triple | 3 | 6 | 3 | 0 | 0 |
 | Permanent origin unavailability | 11 | 22 | 11 | 0 | 0 |
+| Eight unavailable triples followed by two stable stale-root qualification triples, eligibility at count ten | 10 | 20 | 10 | 0 | 0 |
+| Seven unavailable triples followed by two stable stale-root qualification triples, eligibility at count nine, then successful final check, pair, and post-check | 11 | 22 | 11 | 2 | 1 |
 | Distinct position observed in final-pre-request triple | 3 | 6 | 3 | 0 | 0 |
 | Position move observed after first pair request and before second | 3 | 6 | 3 | 1 | 0 |
 | Distinct position observed in post-pair triple | 4 | 8 | 4 | 2 | 1 |
@@ -284,6 +286,8 @@ Use these focused test methods or behavior-equivalent methods with the same asse
 | `windowStateChanged_iconifiedPartialAndNonX11_doNotStartOriginEpisode` | Each iconified, partially maximized, and non-X11 case records zero origin triples and requests. |
 | `windowStateChanged_delayedAvailability_requiresTwoAvailableTicks` | The unavailable first triple consumes budget. Two later stable ticks are required before final check and pair. |
 | `windowStateChanged_permanentUnavailability_exhaustsAtEleven` | Exactly eleven triples, twenty-two native reads, eleven AWT reads, zero requests, and no convergence claim. |
+| `windowStateChanged_staleTargetEligibleAtTen_exhaustsWithoutRefresh` | Eight unavailable triples followed by two internally stable stale-root triples for the same native target, at least 200 ms apart, reach eligibility at count ten. Assert exactly ten triples, twenty native reads, ten AWT snapshots, zero origin requests, zero pairs, zero origin validation calls, exhausted closure without a convergence claim, and no pending origin callback. Manually invoke the stopped callback and deliver delayed component events. All origin counts and requests remain unchanged. |
+| `windowStateChanged_staleTargetEligibleAtNine_completesWithinEleven` | Seven unavailable triples followed by two internally stable stale-root triples for the same native target, at least 200 ms apart, reach eligibility at count nine. The final-pre-request check is triple ten and remains stale. The exact two-request pair repairs the scripted root. The post-refresh check is triple eleven and observes convergence. Assert twenty-two native reads, eleven AWT snapshots, one pair, the exact final requested rectangle, one origin validation call, converged closure, and no pending origin callback. Manually invoke the stopped callback and deliver delayed component events. All origin counts and requests remain unchanged. |
 | `windowStateChanged_transientSizeMismatch_defersAndConsumesBudget` | Size disagreement prevents eligibility and consumes the triple. Matching observations must recur. |
 | `windowStateChanged_sameSizeMoveBetweenNativeSamples_retiresEpisode` | Native x/y change between `N1` and `N2` closes the episode without a pair. |
 | `windowStateChanged_moveAtFinalCheck_retiresBeforeAnyRequest` | A move between qualification and final check causes zero pair requests and no request to the old target. |
@@ -305,6 +309,8 @@ Use these focused test methods or behavior-equivalent methods with the same asse
 | `windowStateChanged_staleRestoreBeforeComponentCallback_usesCurrentNativePosition` | AWT is at B, remembered normal bounds are A, and native geometry is B. Zero request to A and final position B. |
 | `componentMoved_legacyOuterMismatch_retainsFourPixelAndCurrentNativeBehavior` | Existing helper and component behavior remain unchanged, including one current-native reposition when the established predicate applies. |
 | `install_publicEntryPoint_registersProductionAdapters` | The ordinary `install(JFrame)` path constructs production adapters and registers listeners with the existing ordering. |
+
+The two late-budget fixtures start through the real restore listener entry point and advance the manual origin scheduler. Each unavailable triple lacks strict origin availability and therefore establishes no candidate. The two later available qualification triples use identical current native outer bounds, a stale root origin, and exact AWT outer agreement. At count ten the implementation must test capacity for both remaining checks before starting the final-pre-request triple. At count nine both checks fit. These adjacent cases detect both an insufficient reservation that permits a twelfth triple and an overly restrictive reservation that suppresses a repair fitting exactly within eleven. Legacy processing in both fixtures uses matching current outer bounds, so it contributes zero bounds requests and cannot mask the origin assertions.
 
 For state rejection tests, capture `normalBounds` before and after through reflection in the same-package test. This verifies zero updates without adding a production accessor. For request tests, record every `FramePort.setBounds` rectangle and the associated legacy or origin purpose in the scripted test adapter.
 
