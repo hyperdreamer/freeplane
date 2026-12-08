@@ -1,0 +1,313 @@
+source_plan:
+  path: "docs/superpowers/plans/2026-12-07-x11-restored-menu-selection.md"
+  sha256: 8b7d532343e85921fdbc21a9a1ef175b21bafb8b8c7af6d1c1c8e4914be55fcb
+  commit: af4a2d6afeaed0b9e2785fe5ff7f724027473410
+schema_version: 1
+tasks:
+  - id: T-001
+    plan_task: 1
+    lane: restored-menu
+    sequence: 1
+    depends_on: []
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-002
+    plan_task: 2
+    lane: restored-menu
+    sequence: 2
+    depends_on: [T-001]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-003
+    plan_task: 3
+    lane: restored-menu
+    sequence: 3
+    depends_on: [T-002]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-004
+    plan_task: 4
+    lane: restored-menu
+    sequence: 4
+    depends_on: [T-003]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-005
+    plan_task: 5
+    lane: restored-menu
+    sequence: 5
+    depends_on: [T-004]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-006
+    plan_task: 6
+    lane: restored-menu
+    sequence: 6
+    depends_on: [T-005]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-007
+    plan_task: 7
+    lane: restored-menu
+    sequence: 7
+    depends_on: [T-006]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-008
+    plan_task: 8
+    lane: restored-menu
+    sequence: 8
+    depends_on: [T-007]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-009
+    plan_task: 9
+    lane: restored-menu
+    sequence: 9
+    depends_on: [T-008]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-010
+    plan_task: 10
+    lane: restored-menu
+    sequence: 10
+    depends_on: [T-009]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-011
+    plan_task: 11
+    lane: restored-menu
+    sequence: 11
+    depends_on: [T-010]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-012
+    plan_task: 12
+    lane: restored-menu
+    sequence: 12
+    depends_on: [T-011]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle","test"]
+        cwd: .
+        timeout_seconds: 1800
+  - id: T-013
+    plan_task: 13
+    lane: restored-menu
+    sequence: 13
+    depends_on: [T-012]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-014
+    plan_task: 14
+    lane: restored-menu
+    sequence: 14
+    depends_on: [T-013]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-015
+    plan_task: 15
+    lane: restored-menu
+    sequence: 15
+    depends_on: [T-014]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-016
+    plan_task: 16
+    lane: restored-menu
+    sequence: 16
+    depends_on: [T-015]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-017
+    plan_task: 17
+    lane: restored-menu
+    sequence: 17
+    depends_on: [T-016]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-018
+    plan_task: 18
+    lane: restored-menu
+    sequence: 18
+    depends_on: [T-017]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+  - id: T-019
+    plan_task: 19
+    lane: restored-menu
+    sequence: 19
+    depends_on: [T-018]
+    owns: ["freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java","freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java"]
+    exclusive_resources: [freeplane-x11-acceptance]
+    produces: []
+    consumes: []
+    interfaces:
+      produces: []
+      consumes: []
+    validation:
+      - argv: ["xvfb-run","-a","env","JAVA_HOME=/usr/lib/jvm/java-21-openjdk","PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v26.13.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl","gradle",":freeplane:test","--tests","org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 600
+lanes:
+  - id: restored-menu
+    task_ids: [T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009, T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-017, T-018, T-019]

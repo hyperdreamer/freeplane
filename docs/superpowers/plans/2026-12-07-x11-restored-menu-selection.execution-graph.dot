@@ -1,0 +1,43 @@
+digraph execution {
+  rankdir=LR;
+  subgraph cluster_restored_menu {
+    label="restored-menu";
+    "T-001" [label="Task 1: Add injectable synchronization ports and deterministic fakes\nadvanced"];
+    "T-002" [label="Task 2: Implement Java 11 logical geometry conversion\nstandard"];
+    "T-003" [label="Task 3: Decode strict frame extents and prove resource cleanup\nstandard"];
+    "T-004" [label="Task 4: Acquire combined native geometry and preserve the legacy result\nadvanced"];
+    "T-005" [label="Task 5: Enforce ordered notification history and actual-state fences\nadvanced"];
+    "T-006" [label="Task 6: Implement bracketed native/AWT/native observations\nadvanced"];
+    "T-007" [label="Task 7: Connect bounded restore observation and refresh capacity\nadvanced"];
+    "T-008" [label="Task 8: Apply one effective position-safe refresh and handle movement\nadvanced"];
+    "T-009" [label="Task 9: Close generations and preserve the complete legacy event path\nadvanced"];
+    "T-010" [label="Task 10: Prove the principal regression against pre-correction behavior\nadvanced"];
+    "T-011" [label="Task 11: Kill the independent origin-condition and effective-refresh mutations\nstandard"];
+    "T-012" [label="Task 12: Run the full Gradle test suite\nstandard"];
+    "T-013" [label="Task 13: Complete the independent implementation audit\ncapable"];
+    "T-014" [label="Task 14: Capture the Java 11 Xorg/KWin baseline interaction\ncapable"];
+    "T-015" [label="Task 15: Verify the enabled candidate correction on Java 11 Xorg/KWin\ncapable"];
+    "T-016" [label="Task 16: Verify FlatLaf and popup placement compatibility\ncapable"];
+    "T-017" [label="Task 17: Run the independent refresh-suppressed causal control\ncapable"];
+    "T-018" [label="Task 18: Verify the production conversion on a real scaled X11 runtime\ncapable"];
+    "T-019" [label="Task 19: Record Wayland/XWayland availability and final delivery disposition\ncapable"];
+  }
+  "T-001" -> "T-002";
+  "T-002" -> "T-003";
+  "T-003" -> "T-004";
+  "T-004" -> "T-005";
+  "T-005" -> "T-006";
+  "T-006" -> "T-007";
+  "T-007" -> "T-008";
+  "T-008" -> "T-009";
+  "T-009" -> "T-010";
+  "T-010" -> "T-011";
+  "T-011" -> "T-012";
+  "T-012" -> "T-013";
+  "T-013" -> "T-014";
+  "T-014" -> "T-015";
+  "T-015" -> "T-016";
+  "T-016" -> "T-017";
+  "T-017" -> "T-018";
+  "T-018" -> "T-019";
+}
