@@ -319,11 +319,27 @@ mismatch keeps the target eligible and requires repair. Root-origin equality is
 required for convergence.
 
 Immediately before the first position-bearing request, perform another full
-triple. Abandon the repair if shell, transform, native position, native
-geometry, or exact AWT outer agreement differs from the eligible target. If
-that triple finds matching origins, close the episode as converged with zero
-requests. If it finds a distinct position, retire the episode under the
-movement rules.
+triple. Evaluate movement under §7.3 before convergence or any request. A
+distinct comparable native position retires the episode with zero requests.
+
+Other instability in the final-pre-request triple defers repair within the
+remaining episode budget. This includes unavailable native data or AWT root,
+internal disagreement without movement evidence, changed shell, transform,
+size or extents, and failure of exact native/AWT outer agreement. Issue zero
+requests for that check, consume its triple, and keep observation pending at
+the existing 200 ms interval until a valid check or exhaustion. Deferral does
+not reset the generation, replenish the eleven-triple budget, or authorize an
+additional repair attempt. A later request still requires two-tick
+qualification for its target, a fresh final-pre-request triple matching that
+eligible target, and the two unused triples required by §6.2. A changed target
+must qualify before it can be requested. Exhaustion closes the episode without
+a convergence claim.
+
+When the final-pre-request triple is available, internally stable, matches the
+eligible target, and has exact native/AWT outer agreement, matching origins
+close the episode as converged with zero requests. If its origins differ,
+apply the reservation gate before the first request. Origin equality in an
+otherwise unstable final-pre-request triple does not establish convergence.
 
 After the ordinary pair, perform another full triple. The post-pair triple
 establishes convergence or retires the target. An aborted pair uses the second
@@ -701,17 +717,46 @@ latest position after a move observed by the inter-request check. A move in the
 first-request validation window is classified as unverified when it displaces
 the final frame.
 
-The following adjacent cases verify reservation of the final and post-refresh
-triples.
+A successful ordinary repair requires five complete triples before any leading
+unavailable observations are counted. They are the two qualification triples,
+the final-pre-request triple, the inter-request triple, and the post-pair
+triple, totaling ten native reads and five AWT snapshots. The following
+adjacent cases verify reservation of the inter-request and post-pair triples.
 
 | Case | Required sequence | Expected result |
 | --- | --- | --- |
-| Eligibility at triple 10 | Eight unavailable triples, then two stable stale-root qualification triples at least 200 ms apart | Exactly 10 triples, 20 native reads, 10 AWT snapshots, zero requests, zero validation calls, exhausted closure, and no pending callback |
-| Eligibility at triple 9 | Seven unavailable triples, then two stable stale-root qualification triples at least 200 ms apart, final-pre-request triple 10, pair, post-pair triple 11 | Exactly 11 triples, 22 native reads, 11 AWT snapshots, one pair, two requests, exact final geometry, one validation call, convergence, and no pending callback |
+| Eligibility at triple 8 | Six unavailable triples, stable stale-root qualification triples 7 and 8 at least 200 ms apart, final-pre-request triple 9, first request, inter-request triple 10, second size-only request, post-pair triple 11 | Exactly 11 triples, 22 native reads, 11 AWT snapshots, one pair, two requests, exact final geometry, one validation call, convergence, and no pending callback |
+| Eligibility at triple 9 | Seven unavailable triples, stable stale-root qualification triples 8 and 9 at least 200 ms apart, final-pre-request triple 10 | Exactly 10 triples, 20 native reads, 10 AWT snapshots, zero requests, zero validation calls, exhausted closure because only one triple remains, and no pending callback |
 | Permanent unavailable | Eleven unavailable triples | Exactly 11 triples, 22 native reads, 11 AWT snapshots, zero requests, and no convergence claim |
 
 Manually deliver stopped callbacks and delayed component events in every case.
 Origin counts and requests must remain unchanged.
+
+### 8.4 Final-pre-request deferral controls
+
+After two stable stale-root qualification triples, inject each nonmovement
+failure from §4.5 independently into the third, final-pre-request triple.
+Include unavailable native data, unavailable AWT root, internal native size
+disagreement at the same position, changed shell, changed transform, changed
+size or extents, and native/AWT outer disagreement. Each case must complete
+both native reads and the AWT snapshot, record three consumed triples, six
+native reads and three AWT snapshots, issue zero requests, and leave the same
+episode pending with its next 200 ms observation and eight triples remaining.
+
+Restore coherent geometry while keeping the root stale and require resumed
+observation to produce one ordinary repair pair within the original
+eleven-triple budget. Any changed target must satisfy the two-tick
+qualification before its fresh final-pre-request triple. Assert that the
+resumed pair reserves and performs both the inter-request and post-pair checks.
+A variant with matching origins but unstable geometry must remain pending
+without claiming convergence.
+
+Keep geometry or origins unavailable for every remaining observation through
+triple 11 in a separate variant. Require exactly 11 triples, 22 native reads,
+11 AWT snapshots, zero requests, exhausted closure, no convergence claim, and
+no pending callback. Deliver stopped callbacks and delayed component events
+and assert unchanged counts. The distinct-position controls in §8.5 must retire
+immediately with no deferred origin observation.
 
 ### 8.5 Movement fixture matrix
 
@@ -776,9 +821,24 @@ Focused tests must enter through both
 
 ### 9.1 Runtime and process isolation
 
-Run actual Freeplane with Java 11 and Metal on native Xorg/KWin. Use a separate
-process, profile, and copy of the map for every baseline, candidate, and
-refresh-suppressed run.
+Run actual Freeplane with Java 11 on native Xorg/KWin for every cell in this
+acceptance matrix. Each cell requires its own separate process, profile, map
+copy, trace, and acceptance disposition.
+
+| Menu host | Look and feel | Baseline | Enabled candidate | Refresh-suppressed control |
+| --- | --- | --- | --- | --- |
+| Main frame | Metal | Required | Required | Required |
+| Floating frame | Metal | Required | Required | Required |
+| Main frame | FlatLaf | Required | Required | Required |
+| Floating frame | FlatLaf | Required | Required | Required |
+
+Every cell requires the continuous-open restore/hover protocol in §9.2, popup
+placement and factory-identity checks, mouse activation, and map-preservation
+checks. For each host and look and feel, apply the causal comparison in §9.3 to
+its own baseline, enabled candidate, and refresh-suppressed traces. Evidence
+from another cell cannot supply a missing result. A run without the stale
+precondition supplies compatibility evidence and leaves its causal result
+`UNVERIFIED`. Record every unavailable cell explicitly as `UNVERIFIED`.
 
 Record the following for each run.
 
@@ -805,13 +865,33 @@ Record the following for each run.
 - Map identity, `isSaved()` before and after, and serialized map bytes before
   and after
 
-Exercise the main menu host and a floating menu host separately. For the
-floating case, enable `ui_elements_follow_selected_map`, detach a map into a
-floating `JFrame`, transfer the existing menu bar through the application path,
-and confirm that the application menu component and menu hierarchy identify the
-floating destination before maximizing it. Record causal and compatibility
-evidence separately for each host. Main-frame evidence does not establish
-floating-frame coverage.
+Exercise the main menu host and a floating menu host separately in all three
+variants for both look-and-feel configurations. For each floating-host cell,
+enable `ui_elements_follow_selected_map`, detach a map into a floating `JFrame`,
+transfer the existing menu bar through the application path, and confirm that
+the application menu component and menu hierarchy identify the floating
+destination before maximizing it. Record its resynchronizer identity,
+listener identities and registration counts, notification history, episode
+generation and count, observations, timer state, and geometry requests. Record
+any absent correction state in the baseline explicitly.
+
+After the floating-host protocol and any restore episode have ended, transfer
+the same menu bar back to the main frame through the application path. Confirm
+that `ApplicationViewController.getMenuComponent()` and the menu hierarchy
+identify the main host again. Compare both frames' registration and episode
+records before and after transfer back. For the enabled candidate and
+refresh-suppressed control, each frame must retain its original resynchronizer
+and listener identities with exactly one registration of each listener type.
+Record the baseline's actual registrations and transfer effects for comparison.
+The transfer itself must add zero origin episodes, origin reads, and origin
+repair requests. It must preserve each frame's notification history, episode
+generation, and remaining budget, and leave synchronization state with its
+owning frame. Record these transfer-back results in every floating-host cell,
+including the refresh-suppressed control.
+
+Record causal and compatibility evidence separately for each host, look and
+feel, and variant. Main-frame evidence does not establish floating-frame
+coverage.
 
 ### 9.2 Continuous-open causal protocol
 
@@ -841,10 +921,11 @@ same popup object after a hide/show cycle does not satisfy this continuity
 requirement. Through row-change evaluation, retain the original top-level popup,
 its host window, and `Node core` menu-component identity.
 
-Apply the protocol independently to the failing baseline, enabled candidate,
-and refresh-suppressed control. Correlate the baseline stale-origin mismatch
-with its wrong selection in the same trace. Repeat the same drawn-row-relative
-pointer coordinates and post-restore timing against the candidate.
+Apply the protocol independently to every host, look and feel, and variant in
+§9.1. For each host and look and feel, correlate its baseline stale-origin
+mismatch with its wrong selection in the same trace. Repeat the same
+drawn-row-relative pointer coordinates and post-restore timing against its
+candidate.
 
 Check row centers and points just inside both sides of an adjacent-row boundary.
 A trace that dismisses, replaces, or reopens the original popup before the
@@ -890,10 +971,12 @@ serialized map or fixture bytes before and after.
 
 ### 9.4 Look-and-feel and scaled-runtime coverage
 
-Repeat restore, continuous-open hover, popup placement, popup-factory identity,
-and activation checks for Metal and FlatLaf on Java 11. FlatLaf retains its own
-factory. Position evidence includes menubar-item anchoring, selected-row
-submenu anchoring, and native bounds before and after restore. Restored frame
+Complete all three variants for both main and floating menu hosts with Metal
+and FlatLaf on Java 11, as specified by the matrix in §9.1. Repeat restore,
+continuous-open hover, popup placement, popup-factory identity, and activation
+checks in every cell. FlatLaf retains its own factory. Position evidence
+includes menubar-item anchoring, selected-row submenu anchoring, and native
+bounds before and after restore. Restored frame
 geometry must equal the pre-maximize reference. Repeated activity must not loop
 on the EDT.
 
