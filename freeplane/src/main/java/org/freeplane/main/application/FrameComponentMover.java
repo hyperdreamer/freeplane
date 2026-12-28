@@ -154,11 +154,14 @@ class FrameComponentMover implements IMapViewChangeListener, PropertyChangeListe
 		if (menuBar != null) {
 			if(Compat.isMacOsX()) {
 		        System.setProperty("apple.laf.useScreenMenuBar", "true");
+                FrameMenuBarInstaller.install(toFrame, menuBar);
 		        toFrame.setJMenuBar(menuBar);
 	            System.setProperty("apple.laf.useScreenMenuBar", "false");
 	        }
-		    else
+		    else {
+                FrameMenuBarInstaller.install(toFrame, menuBar);
 		    	toFrame.setJMenuBar(menuBar);
+            }
 		}
 	}
 

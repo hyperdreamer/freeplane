@@ -273,11 +273,14 @@ class ApplicationViewController extends FrameController {
 		}
 		if(Compat.isMacOsX()) {
 	        System.setProperty("apple.laf.useScreenMenuBar", "true");
+            FrameMenuBarInstaller.install(menuComponent, menuBar);
             menuComponent.setJMenuBar(menuBar);
             System.setProperty("apple.laf.useScreenMenuBar", "false");
         }
-	    else
+	    else {
+            FrameMenuBarInstaller.install(menuComponent, menuBar);
 	    	menuComponent.setJMenuBar(menuBar);
+        }
 	}
 
 	/*
