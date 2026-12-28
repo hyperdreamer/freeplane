@@ -21,5 +21,9 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: ${{ matrix.java-version }}
-    - run: xvfb-run -a gradle build --info
-    - run: xvfb-run -a gradle -PTestLoggingFull=true check_translation check
+    - name: Install managed X11 test dependencies
+      run: sudo apt-get update && sudo apt-get install --yes xvfb openbox x11-utils
+    - name: Build under managed X11
+      run: python3 .github/scripts/run-x11-gradle.py -- gradle build --info
+    - name: Run translation and check tasks under managed X11
+      run: python3 .github/scripts/run-x11-gradle.py -- gradle -PTestLoggingFull=true check_translation check
