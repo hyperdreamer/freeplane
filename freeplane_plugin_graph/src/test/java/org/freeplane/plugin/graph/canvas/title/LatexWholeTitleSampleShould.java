@@ -19,7 +19,7 @@ import org.junit.Test;
 
 public class LatexWholeTitleSampleShould {
     @Test
-    public void productionTotalsMatchTheRecordedSample() throws IOException {
+    public void samplePreservesCompleteDelimitedTitles() throws IOException {
         final Path sample = Paths.get("doc/latex-whole-title/titles-sample.json");
         final List<String> bodies = readStringArray(
             new String(Files.readAllBytes(sample), StandardCharsets.UTF_8));
@@ -36,11 +36,11 @@ public class LatexWholeTitleSampleShould {
         final Font font = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
         measurer.beginPass(1L);
 
+        int singleMath = 0;
+        int mixed = 0;
+        int plain = 0;
         for (final String rawBody : bodies) {
             final SafeNodeLabel label = extractor.extract(new NodeModel("\\latex " + rawBody, null));
-            assertThat(label.title().runs()).hasSize(1);
-            assertThat(label.title().runs().get(0)).isInstanceOf(TitleText.Math.class);
-            final TitleText.Math math = (TitleText.Math) label.title().runs().get(0);
             final String normalizedBody = normalizeWhitespace(rawBody);
             final int codePointCount = normalizedBody.codePointCount(0, normalizedBody.length());
             final String expectedDisplayText = codePointCount <= SafeNodeLabelExtractor.MAX_DISPLAY_CODE_POINTS
@@ -48,10 +48,20 @@ public class LatexWholeTitleSampleShould {
                 : normalizedBody.substring(0, normalizedBody.offsetByCodePoints(0,
                     SafeNodeLabelExtractor.MAX_DISPLAY_CODE_POINTS - 3)) + "...";
             assertThat(label.displayText()).isEqualTo(expectedDisplayText);
+            if (label.title().hasMath()) {
+                assertThat(label.title().plainSource()).isEqualTo(normalizedBody);
+                if (label.title().runs().size() == 1) {
+                    singleMath++;
+                }
+                else {
+                    mixed++;
+                }
+            }
+            else {
+                plain++;
+                assertThat(label.title().plainSource()).isEqualTo(expectedDisplayText);
+            }
             final String displayText = label.displayText();
-            final String expectedSource = displayText.indexOf('$') < 0
-                ? "\\text{" + displayText + "}" : displayText;
-            assertThat(math.source()).isEqualTo(expectedSource);
 
             final MeasuredTitle measured = measurer.measure(label.title(), font);
             if (dumpRows != null) {
@@ -59,6 +69,9 @@ public class LatexWholeTitleSampleShould {
                     + measured.runs().size());
             }
         }
+        assertThat(singleMath).isEqualTo(201);
+        assertThat(mixed).isEqualTo(46);
+        assertThat(plain).isEqualTo(3);
         assertThat(measurer.deferredInLastPass()).isZero();
 
         if (dumpTarget != null) {

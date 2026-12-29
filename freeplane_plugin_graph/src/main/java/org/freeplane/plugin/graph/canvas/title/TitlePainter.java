@@ -5,6 +5,9 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -21,7 +24,33 @@ public final class TitlePainter {
         final double left = anchorX - row.width() * 0.5;
         final float baselineOffset = ((float) row.ascent() - (float) row.descent()) * 0.5f;
         final double baseline = anchorY + baselineOffset;
-        for (final RunRow run : row.runs()) {
+        if (!row.truncated()) {
+            paintRuns(graphics, row.runs(), left, baseline, zoom, colour, baseTransform);
+            return;
+        }
+        final Graphics2D bounded = (Graphics2D) graphics.create();
+        try {
+            bounded.clip(new Rectangle2D.Double(left, baseline - row.ascent(), row.width(), row.height()));
+            final Graphics2D prefix = (Graphics2D) bounded.create();
+            try {
+                prefix.clip(new Rectangle2D.Double(left, baseline - row.ascent(), row.contentWidth(),
+                    row.height()));
+                paintRuns(prefix, row.runs(), left, baseline, zoom, colour, baseTransform);
+            }
+            finally {
+                prefix.dispose();
+            }
+            paintRuns(bounded, Collections.<RunRow>singletonList(row.ellipsis()), left, baseline, zoom,
+                colour, baseTransform);
+        }
+        finally {
+            bounded.dispose();
+        }
+    }
+
+    private static void paintRuns(final Graphics2D graphics, final List<RunRow> runs, final double left,
+            final double baseline, final double zoom, final Color colour, final AffineTransform baseTransform) {
+        for (final RunRow run : runs) {
             if (run instanceof PlainRunRow) {
                 final PlainRunRow plain = (PlainRunRow) run;
                 graphics.setColor(colour);

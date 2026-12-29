@@ -25,9 +25,17 @@ public final class TitleRow {
     private final double ascent;
     private final double descent;
     private final boolean deferredForBudget;
+    private final double contentWidth;
+    private final MathRunRow ellipsis;
 
     private TitleRow(final Form form, final List<RunRow> runs, final double width, final double height,
             final double ascent, final double descent, final boolean deferredForBudget) {
+        this(form, runs, width, height, ascent, descent, deferredForBudget, width, null);
+    }
+
+    private TitleRow(final Form form, final List<RunRow> runs, final double width, final double height,
+            final double ascent, final double descent, final boolean deferredForBudget,
+            final double contentWidth, final MathRunRow ellipsis) {
         this.form = form;
         this.runs = Collections.unmodifiableList(new ArrayList<RunRow>(runs));
         this.width = width;
@@ -35,6 +43,8 @@ public final class TitleRow {
         this.ascent = ascent;
         this.descent = descent;
         this.deferredForBudget = deferredForBudget;
+        this.contentWidth = contentWidth;
+        this.ellipsis = ellipsis;
     }
 
     public static TitleRow resolve(final MeasuredTitle measured, final IconSource icons, final Font logicalFont,
@@ -98,6 +108,46 @@ public final class TitleRow {
         runs.add(new PlainRunRow(text, worldFont, 0.0, bounds.getWidth(), line.getAscent(), line.getDescent()));
         return new TitleRow(Form.RENDERED, runs, bounds.getWidth(),
             Math.max(line.getAscent() + line.getDescent(), 1.0e-6), line.getAscent(), line.getDescent(), false);
+    }
+
+    public TitleRow shortenedTo(final double maxWidth, final IconSource icons, final Font logicalFont,
+            final double zoom) {
+        if (!Double.isFinite(maxWidth) || !(maxWidth > 0.0)) {
+            throw new IllegalArgumentException("maxWidth must be finite and positive");
+        }
+        if (!Double.isFinite(zoom) || !(zoom > 0.0)) {
+            throw new IllegalArgumentException("zoom must be finite and positive");
+        }
+        if (width <= maxWidth) {
+            return this;
+        }
+        final IconBox box = icons.icon("\\ldots", TitleMetrics.px(logicalFont), TitleMetrics.STYLE);
+        if (box == null || box.icon() == null) {
+            throw new IllegalStateException("ellipsis icon is unavailable");
+        }
+        final double ellipsisWidth = box.width() / zoom;
+        final double gap = 3.0 / zoom;
+        final double availableWidth = Math.max(0.0, maxWidth - ellipsisWidth - gap);
+        final double prefixWidth = TitleTruncation.renderedPrefixWidth(this, availableWidth, zoom);
+        final double ellipsisX = prefixWidth > 0.0 ? prefixWidth + gap : 0.0;
+        final double newAscent = Math.max(ascent, box.ascent() / zoom);
+        final double newDescent = Math.max(descent, box.descent() / zoom);
+        final MathRunRow suffix = new MathRunRow("\\ldots", box.icon(), ellipsisX, ellipsisWidth,
+            box.ascent() / zoom, box.descent() / zoom);
+        return new TitleRow(form, runs, Math.min(maxWidth, ellipsisX + ellipsisWidth),
+            newAscent + newDescent, newAscent, newDescent, deferredForBudget, prefixWidth, suffix);
+    }
+
+    public boolean truncated() {
+        return ellipsis != null;
+    }
+
+    double contentWidth() {
+        return contentWidth;
+    }
+
+    MathRunRow ellipsis() {
+        return ellipsis;
     }
 
     public Form form() {

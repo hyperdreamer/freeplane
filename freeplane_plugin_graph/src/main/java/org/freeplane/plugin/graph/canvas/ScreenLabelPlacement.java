@@ -475,8 +475,8 @@ public final class ScreenLabelPlacement {
     private static PlacedLabel placeNode(final Context context, final ProjectedNodeKey key,
             final boolean forced, final PlacedLabel previous) {
         final ProjectedNode node = context.nodes.get(key);
-        final String fullText = node.label().displayText();
         final TitleText title = node.label().title();
+        final String fullText = title.plainSource();
         if (title.hasMath()) {
             return placeMathNode(context, key, forced, title);
         }
@@ -504,20 +504,29 @@ public final class ScreenLabelPlacement {
         final double zoom = context.request.zoom();
         final MeasuredTitle rendered = context.measurer.measure(title, font);
         final boolean renderedUsable = rendered.availability() == MeasuredTitle.Availability.RENDERED;
+        final TitleRow renderedRow = renderedUsable
+            ? TitleRow.resolve(rendered, context.measurer.iconSource(), font, zoom) : null;
+        final Map<Double, TitleRow> renderedRows = new LinkedHashMap<Double, TitleRow>();
         final Slot[] slots = forced ? new Slot[] { Slot.ABOVE } : NEAR_SLOTS;
         for (final Slot slot : slots) {
             final double limit = slotMaxWidth(slot);
-            final boolean useRendered = renderedUsable && rendered.width() <= limit;
+            final boolean useRendered = renderedUsable;
             double width;
             double height;
             final String text;
             boolean truncated = false;
-            final MeasuredTitle rowSource;
+            final TitleRow row;
             if (useRendered) {
-                width = rendered.width();
-                height = rendered.height();
+                TitleRow candidate = renderedRows.get(Double.valueOf(limit));
+                if (candidate == null) {
+                    candidate = renderedRow.shortenedTo(limit / zoom, context.measurer.iconSource(), font, zoom);
+                    renderedRows.put(Double.valueOf(limit), candidate);
+                }
+                row = candidate;
+                width = Math.min(limit, row.width() * zoom);
+                height = row.height() * zoom;
                 text = title.plainSource();
-                rowSource = rendered;
+                truncated = row.truncated();
             }
             else {
                 final MeasuredTitle degraded = context.measurer.measureDegraded(title, font);
@@ -531,8 +540,9 @@ public final class ScreenLabelPlacement {
                 width = size.getWidth();
                 height = size.getHeight();
                 text = degradedText;
-                rowSource = truncated ? context.measurer.measureDegradedText(degradedText, font,
-                    degraded.deferredForBudget()) : degraded;
+                final MeasuredTitle rowSource = truncated ? context.measurer.measureDegradedText(degradedText,
+                    font, degraded.deferredForBudget()) : degraded;
+                row = TitleRow.resolve(rowSource, context.measurer.iconSource(), font, zoom);
             }
             final double[] anchor = slotAnchor(slot, centerX, centerY, radius, width, height);
             final Rectangle2D box = rectangle(anchor[0], anchor[1], width, height);
@@ -540,8 +550,7 @@ public final class ScreenLabelPlacement {
                 continue;
             }
             context.obstacles.add(box);
-            final TitleRow row = TitleRow.resolve(rowSource, context.measurer.iconSource(), font, zoom);
-            final PlacedLabel.Rung rung = useRendered ? PlacedLabel.Rung.FULL_NEAR
+            final PlacedLabel.Rung rung = useRendered && !truncated ? PlacedLabel.Rung.FULL_NEAR
                 : PlacedLabel.Rung.TRUNCATED_NEAR;
             return new PlacedLabel(endpoint, text, font, PlacedLabel.Mode.INTERIOR, rung, anchor[0], anchor[1],
                 width, height, truncated, title.plainSource(), forced, false, false, false,
@@ -564,7 +573,7 @@ public final class ScreenLabelPlacement {
         if (previous == null || previous.mode() == PlacedLabel.Mode.HOVER_ONLY) {
             return null;
         }
-        final String source = context.nodes.get(key).label().displayText();
+        final String source = context.nodes.get(key).label().title().plainSource();
         final Slot slot = previous.slot();
         final boolean forced = isForced(context, key);
         final double centerX = context.screenX(key);

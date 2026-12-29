@@ -272,14 +272,11 @@ class ApplicationViewController extends FrameController {
 		}
 		if(Compat.isMacOsX()) {
 	        System.setProperty("apple.laf.useScreenMenuBar", "true");
-            FrameMenuBarInstaller.install(menuComponent, menuBar);
             menuComponent.setJMenuBar(menuBar);
             System.setProperty("apple.laf.useScreenMenuBar", "false");
         }
-	    else {
-            FrameMenuBarInstaller.install(menuComponent, menuBar);
+	    else
 	    	menuComponent.setJMenuBar(menuBar);
-        }
 	}
 
 	/*
@@ -368,7 +365,6 @@ class ApplicationViewController extends FrameController {
 		// Register full screen listener for macOS
 		Compat.registerFullScreenListener(frame);
 	}
-
 
 	public void showMapAtItsPreviousTab(File file) {
 	    if (file != null)

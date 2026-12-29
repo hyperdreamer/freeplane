@@ -226,54 +226,40 @@ public class SafeNodeLabelExtractorShould {
     }
 
     @Test
-    public void latexPrefixedNodeIsOneFormulaRun() {
+    public void latexPrefixedNodeSeparatesTextAndFormulas() {
         NodeModel node = new NodeModel("\\latex Theorem: $ON$ is well-ordered by $\\in$", null);
         SafeNodeLabel label = extractor.extract(node);
         String expected = "Theorem: $ON$ is well-ordered by $\\in$";
 
-        TitleText.Math run = onlyMathRun(label);
-        assertThat(run.source()).isEqualTo(expected);
-        assertThat(run.rawSource()).isEqualTo(expected);
+        assertThat(label.title().runs()).containsExactly(new TitleText.Plain("Theorem: "),
+            new TitleText.Math("ON", "$ON$"), new TitleText.Plain(" is well-ordered by "),
+            new TitleText.Math("\\in", "$\\in$"));
         assertThat(label.fullText()).isEqualTo(expected);
         assertThat(label.displayText()).isEqualTo(expected);
     }
 
     @Test
-    public void latexPrefixedTextWithoutDelimitersIsWrappedFormula() {
+    public void latexPrefixedTextWithoutDelimitersRemainsPlain() {
         NodeModel node = new NodeModel("\\latex K\\\"onig's Theorem I", null);
         SafeNodeLabel label = extractor.extract(node);
 
-        TitleText.Math run = onlyMathRun(label);
-        assertThat(run.source()).isEqualTo("\\text{K\\\"onig's Theorem I}");
-        assertThat(run.rawSource()).isEqualTo("K\\\"onig's Theorem I");
+        assertThat(label.title().runs()).containsExactly(new TitleText.Plain("K\\\"onig's Theorem I"));
         assertThat(label.displayText()).isEqualTo("K\\\"onig's Theorem I");
     }
 
     @Test
-    public void patternFormatsWithoutDollarKeepBareFormulaSources() {
-        NodeModel latexPattern = new NodeModel("latex formula body", null);
-        NodeStyleModel.setNodeFormat(latexPattern, "latexPatternFormat");
-        SafeNodeLabel latex = extractor.extract(latexPattern);
-        TitleText.Math latexRun = onlyMathRun(latex);
-        assertThat(latexRun.source()).isEqualTo("latex formula body");
-        assertThat(latexRun.source()).doesNotStartWith("\\text{");
-        assertThat(latexRun.rawSource()).isEqualTo("latex formula body");
-
-        NodeModel unparsedPattern = new NodeModel("unparsed formula body", null);
-        NodeStyleModel.setNodeFormat(unparsedPattern, "unparsedLatexPatternFormat");
-        SafeNodeLabel unparsed = extractor.extract(unparsedPattern);
-        TitleText.Math unparsedRun = onlyMathRun(unparsed);
-        assertThat(unparsedRun.source()).isEqualTo("unparsed formula body");
-        assertThat(unparsedRun.source()).doesNotStartWith("\\text{");
-        assertThat(unparsedRun.rawSource()).isEqualTo("unparsed formula body");
-
-        NodeModel declaredUnparsedPattern = new NodeModel("\\unparsedlatex unparsed formula body", null);
-        NodeStyleModel.setNodeFormat(declaredUnparsedPattern, "unparsedLatexPatternFormat");
-        SafeNodeLabel declaredUnparsed = extractor.extract(declaredUnparsedPattern);
-        TitleText.Math declaredUnparsedRun = onlyMathRun(declaredUnparsed);
-        assertThat(declaredUnparsedRun.source()).isEqualTo("unparsed formula body");
-        assertThat(declaredUnparsedRun.source()).doesNotStartWith("\\text{");
-        assertThat(declaredUnparsedRun.rawSource()).isEqualTo("\\unparsedlatex unparsed formula body");
+    public void patternFormatsWithoutDollarsRemainPlain() {
+        for (String format : new String[] {"latexPatternFormat", "unparsedLatexPatternFormat"}) {
+            NodeModel node = new NodeModel("formula body", null);
+            NodeStyleModel.setNodeFormat(node, format);
+            SafeNodeLabel label = extractor.extract(node);
+            assertThat(label.title().runs()).containsExactly(new TitleText.Plain("formula body"));
+        }
+        NodeModel declared = new NodeModel("\\unparsedlatex formula body", null);
+        NodeStyleModel.setNodeFormat(declared, "unparsedLatexPatternFormat");
+        SafeNodeLabel label = extractor.extract(declared);
+        assertThat(label.title().runs()).containsExactly(new TitleText.Plain("formula body"));
+        assertThat(label.displayText()).isEqualTo("\\unparsedlatex formula body");
     }
 
     @Test
@@ -284,8 +270,8 @@ public class SafeNodeLabelExtractorShould {
 
         TitleText.Math run = onlyMathRun(label);
         assertThat(label.displayText()).isEqualTo("\\latex $x_2=3$");
-        assertThat(run.source()).isEqualTo("$x_2=3$");
-        assertThat(run.rawSource()).isEqualTo("\\latex $x_2=3$");
+        assertThat(run.source()).isEqualTo("x_2=3");
+        assertThat(run.rawSource()).isEqualTo("$x_2=3$");
     }
 
     @Test
@@ -308,22 +294,22 @@ public class SafeNodeLabelExtractorShould {
         SafeNodeLabel doubled = extractor.extract(new NodeModel("\\latex \\latex $a$", null));
         assertThat(doubled.fullText()).isEqualTo("\\latex $a$");
         assertThat(doubled.displayText()).isEqualTo("\\latex $a$");
-        assertThat(onlyMathRun(doubled).source()).isEqualTo("\\latex $a$");
-        assertThat(onlyMathRun(doubled).rawSource()).isEqualTo("\\latex $a$");
+        assertThat(doubled.title().runs()).containsExactly(new TitleText.Plain("\\latex "),
+            new TitleText.Math("a", "$a$"));
 
         SafeNodeLabel leadingWhitespace = extractor.extract(new NodeModel("  \\latex   $a$", null));
         assertThat(leadingWhitespace.displayText()).isEqualTo("\\latex $a$");
-        assertThat(onlyMathRun(leadingWhitespace).source()).isEqualTo("$a$");
-        assertThat(onlyMathRun(leadingWhitespace).rawSource()).isEqualTo(leadingWhitespace.displayText());
+        assertThat(onlyMathRun(leadingWhitespace).source()).isEqualTo("a");
+        assertThat(onlyMathRun(leadingWhitespace).rawSource()).isEqualTo("$a$");
 
         SafeNodeLabel stripped = extractor.extract(new NodeModel("\\latex   $a$", null));
         assertThat(stripped.displayText()).isEqualTo("$a$");
-        assertThat(onlyMathRun(stripped).source()).isEqualTo("$a$");
+        assertThat(onlyMathRun(stripped).source()).isEqualTo("a");
         assertThat(onlyMathRun(stripped).rawSource()).isEqualTo("$a$");
 
         SafeNodeLabel html = extractor.extract(new NodeModel("<html><body>\\latex $a$</body></html>", null));
         assertThat(html.displayText()).isEqualTo("$a$");
-        assertThat(onlyMathRun(html).source()).isEqualTo("$a$");
+        assertThat(onlyMathRun(html).source()).isEqualTo("a");
         assertThat(onlyMathRun(html).rawSource()).isEqualTo("$a$");
 
         String htmlLookingFormula = "<html><body>literal formula source</body></html>";
@@ -411,10 +397,8 @@ public class SafeNodeLabelExtractorShould {
         assertThat(label.displayText()).isEqualTo(expectedDisplay);
         assertThat(label.displayText().codePointCount(0, label.displayText().length())).isEqualTo(80);
         assertThat(hasUnpairedSurrogate(label.displayText())).isFalse();
-        TitleText.Math run = onlyMathRun(label);
-        assertThat(run.rawSource()).isEqualTo(label.displayText());
-        assertThat(run.source()).isEqualTo("\\text{" + label.displayText() + "}");
-        assertThat(run.source()).doesNotContain("b");
+        assertThat(label.title().runs()).containsExactly(new TitleText.Plain(expectedDisplay));
+        assertThat(label.title().plainSource()).doesNotContain("b");
     }
 
     @Test
@@ -425,8 +409,7 @@ public class SafeNodeLabelExtractorShould {
 
         assertThat(label.fullText()).isEqualTo("\\latex K");
         assertThat(label.displayText()).isEqualTo("\\latex K");
-        assertThat(onlyMathRun(label).source()).isEqualTo("K");
-        assertThat(onlyMathRun(label).rawSource()).isEqualTo("\\latex K");
+        assertThat(label.title().runs()).containsExactly(new TitleText.Plain("K"));
     }
 
     private TitleText.Math onlyMathRun(SafeNodeLabel label) {

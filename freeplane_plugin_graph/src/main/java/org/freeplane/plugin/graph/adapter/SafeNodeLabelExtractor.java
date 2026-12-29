@@ -13,7 +13,6 @@ import org.freeplane.features.icon.NamedIcon;
 import org.freeplane.features.link.NodeLinks;
 import org.freeplane.features.map.NodeModel;
 import org.freeplane.features.nodestyle.NodeStyleModel;
-import java.util.Collections;
 
 import org.freeplane.plugin.graph.projection.input.SafeNodeLabel;
 import org.freeplane.plugin.graph.projection.input.TitleText;
@@ -37,62 +36,16 @@ public final class SafeNodeLabelExtractor {
         final Object rawContent = node.getUserObject();
         final boolean directText = rawContent instanceof CharSequence;
         final String content = sourceText(rawContent);
-        String converted;
-        String trimmed;
-        String declaration = null;
-        String declaredBody;
-        if (content == null) {
-            converted = null;
-            trimmed = null;
-            declaredBody = null;
+        if (content == null || content.isEmpty()) {
+            return SafeNodeLabel.of(full, display);
         }
-        else if (content.isEmpty()) {
-            converted = "";
-            trimmed = "";
-            declaredBody = "";
+        final String converted = directText ? convertHtml(content) : content;
+        final String body = normalizeWhitespace(removeLatexPrefix(trimLeadingWhitespace(converted), null));
+        if (body.isEmpty()) {
+            return SafeNodeLabel.of(full, display);
         }
-        else {
-            converted = directText ? convertHtml(content) : content;
-            trimmed = trimLeadingWhitespace(converted);
-            if (trimmed.startsWith("\\latex") && hasWhitespaceAfter(trimmed, "\\latex".length())) {
-                declaration = "\\latex";
-            }
-            else if (trimmed.startsWith("\\unparsedlatex")
-                    && hasWhitespaceAfter(trimmed, "\\unparsedlatex".length())) {
-                declaration = "\\unparsedlatex";
-            }
-            declaredBody = declaration == null ? trimmed
-                : trimLeadingWhitespace(trimmed.substring(declaration.length()));
-        }
-        final String format = NodeStyleModel.getNodeFormat(node);
-        final boolean latexPattern = "latexPatternFormat".equals(format);
-        final boolean unparsedLatexPattern = "unparsedLatexPatternFormat".equals(format);
-        final boolean patternFormat = latexPattern || unparsedLatexPattern || "markdownPatternFormat".equals(format);
-        final boolean declaresWholeFormula = content != null && !content.isEmpty()
-            && declaredBody != null && !declaredBody.isEmpty()
-            && (declaration != null || latexPattern || unparsedLatexPattern);
-        final boolean strippedByLegacy = declaration != null && !patternFormat
-            && converted.startsWith(declaration) && hasWhitespaceAfter(converted, declaration.length());
-        if (!declaresWholeFormula) {
-            return SafeNodeLabel.of(full, display, TitleTextParser.parse(display, false));
-        }
-        String body = display;
-        if (!strippedByLegacy && declaration != null && display.startsWith(declaration)
-                && hasWhitespaceAfter(display, declaration.length())) {
-            body = trimLeadingWhitespace(display.substring(declaration.length()));
-        }
-        final String formulaSource;
-        if (body.indexOf('$') >= 0) {
-            formulaSource = body;
-        }
-        else if (!patternFormat) {
-            formulaSource = "\\text{" + body + "}";
-        }
-        else {
-            formulaSource = body;
-        }
-        final TitleText title = TitleText.of(Collections.<TitleText.Run>singletonList(
-            new TitleText.Math(formulaSource, display)));
+        final TitleText parsed = TitleTextParser.parse(body, false);
+        final TitleText title = parsed.hasMath() ? parsed : TitleText.plain(displayText(parsed.plainSource()));
         return SafeNodeLabel.of(full, display, title);
     }
 
