@@ -1,0 +1,25 @@
+digraph execution_manifest {
+    rankdir=TB;
+    node [shape=box, style=rounded, fontsize=10];
+    subgraph cluster_restore_core {
+        label="lane: restore-core";
+        "T-001" [label="Task 1: Wire the startup AWT target into a one-shot seed\nAdvanced"];
+        "T-002" [label="Task 2: Capture immutable native-property evidence\nAdvanced"];
+        "T-003" [label="Task 3: Classify strict first-restore observations\nAdvanced"];
+        "T-004" [label="Task 4: Repair seeded origin pairs and confirm publication\nAdvanced"];
+        "T-005" [label="Task 5: Authorize the property-specific legacy fallback\nAdvanced"];
+    }
+    subgraph cluster_acceptance {
+        label="lane: acceptance";
+        "T-006" [label="Task 6: Prove the repaired menu in isolated Java 11 X11\nCapable"];
+    }
+    "T-001" -> "T-002";
+    "T-001" -> "T-003";
+    "T-002" -> "T-003";
+    "T-002" -> "T-004";
+    "T-003" -> "T-004";
+    "T-002" -> "T-005";
+    "T-003" -> "T-005";
+    "T-004" -> "T-005";
+    "T-005" -> "T-006";
+}

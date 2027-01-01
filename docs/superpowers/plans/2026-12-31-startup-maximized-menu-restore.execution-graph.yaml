@@ -1,0 +1,337 @@
+source_plan:
+  path: docs/superpowers/plans/2026-12-31-startup-maximized-menu-restore.md
+  sha256: 65b6f5295c4e630b74a5bb161b0027423e9922f56fb44c228282eadadb7d8e45
+  commit_oid: 13a3e36de9262bf9c20ee9ac7b34022825988a5f
+  blob_oid: 519be038400156a186fbf9e26b0f078cd4be34c0
+lanes:
+  - id: restore-core
+    task_ids: [T-001, T-002, T-003, T-004, T-005]
+    sequence: [T-001, T-002, T-003, T-004, T-005]
+  - id: acceptance
+    task_ids: [T-006]
+    sequence: [T-006]
+tasks:
+  - id: T-001
+    plan_task: 1
+    title: Wire the startup AWT target into a one-shot seed
+    tier: Advanced
+    lane: restore-core
+    sequence: 1
+    category: startup wiring and ownership
+    depends_on: []
+    dependency_reasons: []
+    owns:
+      - freeplane/src/main/java/org/freeplane/main/application/ApplicationViewController.java
+      - freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java
+      - freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java
+      - freeplane/src/test/java/org/freeplane/main/application/FrameMenuBarInstallerTest.java
+    exclusive_resources: []
+    validation_resources: []
+    produces:
+      - id: I-001
+        name: StartupSeedLifecycle
+        signature: "FrameResynchronizer.install(JFrame):void; FrameResynchronizer.install(JFrame,Rectangle,boolean):void; FrameResynchronizer.install(JFrame,GeometryAccess,DeferredActions,TimeSource,Rectangle,boolean):FrameResynchronizer; ApplicationViewController.restoreFrameGeometry(JFrame,Rectangle,int,boolean,ComponentOrientation):void; StartupSeedState={UNUSED,IN_EPISODE,RETIRED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; FrameResynchronizer.startupRestoreBounds:Rectangle|null; startupSeedState:StartupSeedState; startupSeedOwner:OriginEpisode|null; one-time seed transfer and retirement on every terminal episode result; OriginEpisode.startupRestoreBounds:Rectangle|null; expectedNormalBounds:Rectangle|null; startupTargetSelection:StartupTargetSelection; receivedStartupSeed:boolean; admissionOriginalGeometry:Rectangle|null; originalGeometry:Rectangle|null; listener.normalBounds:Rectangle|null; startup and learned rectangles are copied separately at admission and target selection remains fixed; originDiagnostics()->OriginDiagnostics{startupSeedState:StartupSeedState,startupRestoreBounds:Rectangle|null,targetSelection:StartupTargetSelection} with defensive null-preserving Rectangle copies; PrincipalHarness.createWithStartupSeed(Rectangle,boolean):PrincipalHarness"
+        sha256: 132e2f739e74526954a83ff0fced61eec9f6ed0d2dae91826f6b8c07ce189900
+    consumes: []
+    interfaces:
+      produces:
+        - id: I-001
+          name: StartupSeedLifecycle
+          signature: "FrameResynchronizer.install(JFrame):void; FrameResynchronizer.install(JFrame,Rectangle,boolean):void; FrameResynchronizer.install(JFrame,GeometryAccess,DeferredActions,TimeSource,Rectangle,boolean):FrameResynchronizer; ApplicationViewController.restoreFrameGeometry(JFrame,Rectangle,int,boolean,ComponentOrientation):void; StartupSeedState={UNUSED,IN_EPISODE,RETIRED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; FrameResynchronizer.startupRestoreBounds:Rectangle|null; startupSeedState:StartupSeedState; startupSeedOwner:OriginEpisode|null; one-time seed transfer and retirement on every terminal episode result; OriginEpisode.startupRestoreBounds:Rectangle|null; expectedNormalBounds:Rectangle|null; startupTargetSelection:StartupTargetSelection; receivedStartupSeed:boolean; admissionOriginalGeometry:Rectangle|null; originalGeometry:Rectangle|null; listener.normalBounds:Rectangle|null; startup and learned rectangles are copied separately at admission and target selection remains fixed; originDiagnostics()->OriginDiagnostics{startupSeedState:StartupSeedState,startupRestoreBounds:Rectangle|null,targetSelection:StartupTargetSelection} with defensive null-preserving Rectangle copies; PrincipalHarness.createWithStartupSeed(Rectangle,boolean):PrincipalHarness"
+          sha256: 132e2f739e74526954a83ff0fced61eec9f6ed0d2dae91826f6b8c07ce189900
+      consumes: []
+    validation:
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest", "--tests", "org.freeplane.main.application.FrameMenuBarInstallerTest"]
+        cwd: .
+        timeout_seconds: 900
+  - id: T-002
+    plan_task: 2
+    title: Capture immutable native-property evidence
+    tier: Advanced
+    lane: restore-core
+    sequence: 2
+    category: native capture and property validation
+    depends_on: [T-001]
+    dependency_reasons:
+      - task_id: T-001
+        reason: orders the shared `FrameResynchronizer.java` and `FrameResynchronizerTest.java` edits before adding property snapshot fields and updating their sample fixtures.
+    owns:
+      - freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java
+      - freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java
+    exclusive_resources: []
+    validation_resources: []
+    produces:
+      - id: I-002
+        name: NativePropertyEvidence
+        signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+        sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+    consumes: []
+    interfaces:
+      produces:
+        - id: I-002
+          name: NativePropertyEvidence
+          signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+          sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+      consumes: []
+    validation:
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 900
+  - id: T-003
+    plan_task: 3
+    title: Classify strict first-restore observations
+    tier: Advanced
+    lane: restore-core
+    sequence: 3
+    category: strict transition classifier and copied-target request
+    depends_on: [T-001, T-002]
+    dependency_reasons:
+      - task_id: T-001
+        reason: supplies the transferred seed, fixed destination selection and lifecycle-owned episode used by the classifier.
+      - task_id: T-002
+        reason: supplies immutable property evidence and `legacyFallbackValidation` for the ordered fallback-before-generic-incomplete branch.
+    owns:
+      - freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java
+      - freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java
+    exclusive_resources: []
+    validation_resources: []
+    produces:
+      - id: I-003
+        name: QualifiedStartupObservation
+        signature: "StartupObservationPhase={CLASSIFYING_TARGET,NATIVE_TARGET_QUALIFIED,ORIGIN_CANDIDATE,STARTUP_PENDING_CONFIRMATION,CLOSED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; NativeSample{shell:long,root:long,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extents:long[4]|null,extentsValid:boolean,transform:AffineTransform[6],logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],strictOuter:Rectangle,legacyOuter:Rectangle,unavailableReason:String}; AwtSnapshot{outer:Rectangle,rootOrigin:Point,available:boolean}; OriginTriple{first:NativeSample,awt:AwtSnapshot,second:NativeSample,internallyStable:boolean,outerMatches:boolean,originsMatch:boolean,firstNanos:long,awtNanos:long,secondNanos:long}; captureOriginTriple():OriginTriple; sameLongArray(long[],long[]):boolean; NativeTargetKey{shell:long,root:long,transform:double[6],strictOuter:Rectangle,legacyOuter:Rectangle,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extentsValid:boolean,extents:long[4]|null,logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],legacyExtents:int[4],legacyRawExtents:long[4]|null,legacyPropertyMetadata:LegacyPropertyMetadata|null,propertyPayloadPresent:boolean,legacyFallbackValidation:LegacyFallbackValidation}; key values are immutable defensive snapshots with null-preserving arrays and equality over every field; OriginEpisode{startupRestoreBounds:Rectangle|null,expectedNormalBounds:Rectangle|null,startupTargetSelection:StartupTargetSelection,receivedStartupSeed:boolean,admissionOriginalGeometry:Rectangle|null,originalGeometry:Rectangle|null,qualifiedNativeContext:NativeTargetKey|null,startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,observations:int,generation:long,timerGeneration:long,active:boolean}; FrameResynchronizer.notificationLifecycleGeneration:long; one counted native-AWT-native triple per callback and lifecycle generation checked before effects; sameStartupNativeKey(NativeTargetKey,NativeTargetKey):boolean; classifyStartupTransition(OriginEpisode,OriginTriple):void; originDiagnostics()->OriginDiagnostics{startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,qualifiedNativeContext:NativeTargetKey|null} with deep defensive key copy"
+        sha256: 9c4ef5e749fc74f7dd4950082e2a7006c012b356ca2f7363e4f6cfe337c17d69
+    consumes:
+      - id: I-001
+        name: StartupSeedLifecycle
+        signature: "FrameResynchronizer.install(JFrame):void; FrameResynchronizer.install(JFrame,Rectangle,boolean):void; FrameResynchronizer.install(JFrame,GeometryAccess,DeferredActions,TimeSource,Rectangle,boolean):FrameResynchronizer; ApplicationViewController.restoreFrameGeometry(JFrame,Rectangle,int,boolean,ComponentOrientation):void; StartupSeedState={UNUSED,IN_EPISODE,RETIRED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; FrameResynchronizer.startupRestoreBounds:Rectangle|null; startupSeedState:StartupSeedState; startupSeedOwner:OriginEpisode|null; one-time seed transfer and retirement on every terminal episode result; OriginEpisode.startupRestoreBounds:Rectangle|null; expectedNormalBounds:Rectangle|null; startupTargetSelection:StartupTargetSelection; receivedStartupSeed:boolean; admissionOriginalGeometry:Rectangle|null; originalGeometry:Rectangle|null; listener.normalBounds:Rectangle|null; startup and learned rectangles are copied separately at admission and target selection remains fixed; originDiagnostics()->OriginDiagnostics{startupSeedState:StartupSeedState,startupRestoreBounds:Rectangle|null,targetSelection:StartupTargetSelection} with defensive null-preserving Rectangle copies; PrincipalHarness.createWithStartupSeed(Rectangle,boolean):PrincipalHarness"
+        sha256: 132e2f739e74526954a83ff0fced61eec9f6ed0d2dae91826f6b8c07ce189900
+        from_task: T-001
+      - id: I-002
+        name: NativePropertyEvidence
+        signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+        sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+        from_task: T-002
+    interfaces:
+      produces:
+        - id: I-003
+          name: QualifiedStartupObservation
+          signature: "StartupObservationPhase={CLASSIFYING_TARGET,NATIVE_TARGET_QUALIFIED,ORIGIN_CANDIDATE,STARTUP_PENDING_CONFIRMATION,CLOSED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; NativeSample{shell:long,root:long,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extents:long[4]|null,extentsValid:boolean,transform:AffineTransform[6],logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],strictOuter:Rectangle,legacyOuter:Rectangle,unavailableReason:String}; AwtSnapshot{outer:Rectangle,rootOrigin:Point,available:boolean}; OriginTriple{first:NativeSample,awt:AwtSnapshot,second:NativeSample,internallyStable:boolean,outerMatches:boolean,originsMatch:boolean,firstNanos:long,awtNanos:long,secondNanos:long}; captureOriginTriple():OriginTriple; sameLongArray(long[],long[]):boolean; NativeTargetKey{shell:long,root:long,transform:double[6],strictOuter:Rectangle,legacyOuter:Rectangle,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extentsValid:boolean,extents:long[4]|null,logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],legacyExtents:int[4],legacyRawExtents:long[4]|null,legacyPropertyMetadata:LegacyPropertyMetadata|null,propertyPayloadPresent:boolean,legacyFallbackValidation:LegacyFallbackValidation}; key values are immutable defensive snapshots with null-preserving arrays and equality over every field; OriginEpisode{startupRestoreBounds:Rectangle|null,expectedNormalBounds:Rectangle|null,startupTargetSelection:StartupTargetSelection,receivedStartupSeed:boolean,admissionOriginalGeometry:Rectangle|null,originalGeometry:Rectangle|null,qualifiedNativeContext:NativeTargetKey|null,startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,observations:int,generation:long,timerGeneration:long,active:boolean}; FrameResynchronizer.notificationLifecycleGeneration:long; one counted native-AWT-native triple per callback and lifecycle generation checked before effects; sameStartupNativeKey(NativeTargetKey,NativeTargetKey):boolean; classifyStartupTransition(OriginEpisode,OriginTriple):void; originDiagnostics()->OriginDiagnostics{startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,qualifiedNativeContext:NativeTargetKey|null} with deep defensive key copy"
+          sha256: 9c4ef5e749fc74f7dd4950082e2a7006c012b356ca2f7363e4f6cfe337c17d69
+      consumes:
+        - id: I-001
+          name: StartupSeedLifecycle
+          signature: "FrameResynchronizer.install(JFrame):void; FrameResynchronizer.install(JFrame,Rectangle,boolean):void; FrameResynchronizer.install(JFrame,GeometryAccess,DeferredActions,TimeSource,Rectangle,boolean):FrameResynchronizer; ApplicationViewController.restoreFrameGeometry(JFrame,Rectangle,int,boolean,ComponentOrientation):void; StartupSeedState={UNUSED,IN_EPISODE,RETIRED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; FrameResynchronizer.startupRestoreBounds:Rectangle|null; startupSeedState:StartupSeedState; startupSeedOwner:OriginEpisode|null; one-time seed transfer and retirement on every terminal episode result; OriginEpisode.startupRestoreBounds:Rectangle|null; expectedNormalBounds:Rectangle|null; startupTargetSelection:StartupTargetSelection; receivedStartupSeed:boolean; admissionOriginalGeometry:Rectangle|null; originalGeometry:Rectangle|null; listener.normalBounds:Rectangle|null; startup and learned rectangles are copied separately at admission and target selection remains fixed; originDiagnostics()->OriginDiagnostics{startupSeedState:StartupSeedState,startupRestoreBounds:Rectangle|null,targetSelection:StartupTargetSelection} with defensive null-preserving Rectangle copies; PrincipalHarness.createWithStartupSeed(Rectangle,boolean):PrincipalHarness"
+          sha256: 132e2f739e74526954a83ff0fced61eec9f6ed0d2dae91826f6b8c07ce189900
+          from_task: T-001
+        - id: I-002
+          name: NativePropertyEvidence
+          signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+          sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+          from_task: T-002
+    validation:
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 900
+  - id: T-004
+    plan_task: 4
+    title: Repair seeded origin pairs and confirm publication
+    tier: Advanced
+    lane: restore-core
+    sequence: 4
+    category: seeded origin-pair repair, confirmation and publication
+    depends_on: [T-002, T-003]
+    dependency_reasons:
+      - task_id: T-002
+        reason: supplies exact native/property context and copied `NativeSample` evidence for seeded candidate and confirmation equality.
+      - task_id: T-003
+        reason: supplies qualified startup-target phase, fixed target selection and the same 11-triple observation lifecycle.
+    owns:
+      - freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java
+      - freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java
+    exclusive_resources: []
+    validation_resources: []
+    produces:
+      - id: I-004
+        name: SeededPairPublication
+        signature: "OriginCandidate{outer:Rectangle,target:PeerSizeTarget,timestamp:long,nativeContext:NativeTargetKey,nativeLogicalClientOrigin:Point,awtRootOrigin:Point}; owned defensive copies preserve exact native/AWT origin pair and null presence; OriginEpisode{startupConfirmationQualified:boolean,publicationCallOwner:OriginEpisode|null,publicationCount:int,secondPeerRequestAttempted:boolean,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PeerSizeTarget{logicalOuterSize:Dimension,nativeClientSize:Dimension,shell:long,extents:long[4],transform:AffineTransform[6]}; OriginDiagnostics{expectedNormalBounds:Rectangle|null,normalBounds:Rectangle|null,pendingConfirmation:boolean,publicationCount:int,secondPeerRequestAttempted:boolean,nativeLogicalClientOrigin:Point|null,awtRootOrigin:Point|null,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PrincipalHarness.preflightCalls:int,peerResizeCalls:int,validationCalls:int at collaborator entry before early return; originDiagnostics():OriginDiagnostics; attempt counters cover calls to GeometryAccess.preflightPeerResize(PeerSizeTarget):PeerResizePreflight, resizePeer(int,int):boolean and requestOriginBounds(Rectangle):void before no-op, rejection, exception or owed cleanup; requests counts requestBounds/requestOriginBounds/resizePeer and excludes preflight; legacyWidthMatchesThisSample(NativeSample,int,int):boolean; rememberConfirmedStartupBounds(OriginEpisode,Rectangle):boolean; snapshots preserve closed totals"
+        sha256: 6d52fd3667b1153ca2a95b2100d2b569154d11202fc9925bcb3c8db720cd312c
+    consumes:
+      - id: I-002
+        name: NativePropertyEvidence
+        signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+        sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+        from_task: T-002
+      - id: I-003
+        name: QualifiedStartupObservation
+        signature: "StartupObservationPhase={CLASSIFYING_TARGET,NATIVE_TARGET_QUALIFIED,ORIGIN_CANDIDATE,STARTUP_PENDING_CONFIRMATION,CLOSED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; NativeSample{shell:long,root:long,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extents:long[4]|null,extentsValid:boolean,transform:AffineTransform[6],logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],strictOuter:Rectangle,legacyOuter:Rectangle,unavailableReason:String}; AwtSnapshot{outer:Rectangle,rootOrigin:Point,available:boolean}; OriginTriple{first:NativeSample,awt:AwtSnapshot,second:NativeSample,internallyStable:boolean,outerMatches:boolean,originsMatch:boolean,firstNanos:long,awtNanos:long,secondNanos:long}; captureOriginTriple():OriginTriple; sameLongArray(long[],long[]):boolean; NativeTargetKey{shell:long,root:long,transform:double[6],strictOuter:Rectangle,legacyOuter:Rectangle,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extentsValid:boolean,extents:long[4]|null,logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],legacyExtents:int[4],legacyRawExtents:long[4]|null,legacyPropertyMetadata:LegacyPropertyMetadata|null,propertyPayloadPresent:boolean,legacyFallbackValidation:LegacyFallbackValidation}; key values are immutable defensive snapshots with null-preserving arrays and equality over every field; OriginEpisode{startupRestoreBounds:Rectangle|null,expectedNormalBounds:Rectangle|null,startupTargetSelection:StartupTargetSelection,receivedStartupSeed:boolean,admissionOriginalGeometry:Rectangle|null,originalGeometry:Rectangle|null,qualifiedNativeContext:NativeTargetKey|null,startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,observations:int,generation:long,timerGeneration:long,active:boolean}; FrameResynchronizer.notificationLifecycleGeneration:long; one counted native-AWT-native triple per callback and lifecycle generation checked before effects; sameStartupNativeKey(NativeTargetKey,NativeTargetKey):boolean; classifyStartupTransition(OriginEpisode,OriginTriple):void; originDiagnostics()->OriginDiagnostics{startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,qualifiedNativeContext:NativeTargetKey|null} with deep defensive key copy"
+        sha256: 9c4ef5e749fc74f7dd4950082e2a7006c012b356ca2f7363e4f6cfe337c17d69
+        from_task: T-003
+    interfaces:
+      produces:
+        - id: I-004
+          name: SeededPairPublication
+          signature: "OriginCandidate{outer:Rectangle,target:PeerSizeTarget,timestamp:long,nativeContext:NativeTargetKey,nativeLogicalClientOrigin:Point,awtRootOrigin:Point}; owned defensive copies preserve exact native/AWT origin pair and null presence; OriginEpisode{startupConfirmationQualified:boolean,publicationCallOwner:OriginEpisode|null,publicationCount:int,secondPeerRequestAttempted:boolean,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PeerSizeTarget{logicalOuterSize:Dimension,nativeClientSize:Dimension,shell:long,extents:long[4],transform:AffineTransform[6]}; OriginDiagnostics{expectedNormalBounds:Rectangle|null,normalBounds:Rectangle|null,pendingConfirmation:boolean,publicationCount:int,secondPeerRequestAttempted:boolean,nativeLogicalClientOrigin:Point|null,awtRootOrigin:Point|null,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PrincipalHarness.preflightCalls:int,peerResizeCalls:int,validationCalls:int at collaborator entry before early return; originDiagnostics():OriginDiagnostics; attempt counters cover calls to GeometryAccess.preflightPeerResize(PeerSizeTarget):PeerResizePreflight, resizePeer(int,int):boolean and requestOriginBounds(Rectangle):void before no-op, rejection, exception or owed cleanup; requests counts requestBounds/requestOriginBounds/resizePeer and excludes preflight; legacyWidthMatchesThisSample(NativeSample,int,int):boolean; rememberConfirmedStartupBounds(OriginEpisode,Rectangle):boolean; snapshots preserve closed totals"
+          sha256: 6d52fd3667b1153ca2a95b2100d2b569154d11202fc9925bcb3c8db720cd312c
+      consumes:
+        - id: I-002
+          name: NativePropertyEvidence
+          signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+          sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+          from_task: T-002
+        - id: I-003
+          name: QualifiedStartupObservation
+          signature: "StartupObservationPhase={CLASSIFYING_TARGET,NATIVE_TARGET_QUALIFIED,ORIGIN_CANDIDATE,STARTUP_PENDING_CONFIRMATION,CLOSED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; NativeSample{shell:long,root:long,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extents:long[4]|null,extentsValid:boolean,transform:AffineTransform[6],logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],strictOuter:Rectangle,legacyOuter:Rectangle,unavailableReason:String}; AwtSnapshot{outer:Rectangle,rootOrigin:Point,available:boolean}; OriginTriple{first:NativeSample,awt:AwtSnapshot,second:NativeSample,internallyStable:boolean,outerMatches:boolean,originsMatch:boolean,firstNanos:long,awtNanos:long,secondNanos:long}; captureOriginTriple():OriginTriple; sameLongArray(long[],long[]):boolean; NativeTargetKey{shell:long,root:long,transform:double[6],strictOuter:Rectangle,legacyOuter:Rectangle,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extentsValid:boolean,extents:long[4]|null,logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],legacyExtents:int[4],legacyRawExtents:long[4]|null,legacyPropertyMetadata:LegacyPropertyMetadata|null,propertyPayloadPresent:boolean,legacyFallbackValidation:LegacyFallbackValidation}; key values are immutable defensive snapshots with null-preserving arrays and equality over every field; OriginEpisode{startupRestoreBounds:Rectangle|null,expectedNormalBounds:Rectangle|null,startupTargetSelection:StartupTargetSelection,receivedStartupSeed:boolean,admissionOriginalGeometry:Rectangle|null,originalGeometry:Rectangle|null,qualifiedNativeContext:NativeTargetKey|null,startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,observations:int,generation:long,timerGeneration:long,active:boolean}; FrameResynchronizer.notificationLifecycleGeneration:long; one counted native-AWT-native triple per callback and lifecycle generation checked before effects; sameStartupNativeKey(NativeTargetKey,NativeTargetKey):boolean; classifyStartupTransition(OriginEpisode,OriginTriple):void; originDiagnostics()->OriginDiagnostics{startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,qualifiedNativeContext:NativeTargetKey|null} with deep defensive key copy"
+          sha256: 9c4ef5e749fc74f7dd4950082e2a7006c012b356ca2f7363e4f6cfe337c17d69
+          from_task: T-003
+    validation:
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerPopupFactoryTest", "--tests", "org.freeplane.main.application.FrameMenuBarInstallerTest"]
+        cwd: .
+        timeout_seconds: 1200
+  - id: T-005
+    plan_task: 5
+    title: Authorize the property-specific legacy fallback
+    tier: Advanced
+    lane: restore-core
+    sequence: 5
+    category: strict-unavailable legacy fallback and confirmation
+    depends_on: [T-002, T-003, T-004]
+    dependency_reasons:
+      - task_id: T-002
+        reason: provides captured metadata, raw-slot presence and row-specific decoder-path validation consumed at each legacy observation.
+      - task_id: T-003
+        reason: provides the startup-selected classifier branch, callback generations, copied-target request guard and observation budget.
+      - task_id: T-004
+        reason: provides the only startup-selected publication gate and the episode closure/retirement behavior used by legacy confirmation.
+    owns:
+      - freeplane/src/main/java/org/freeplane/core/ui/components/FrameResynchronizer.java
+      - freeplane/src/test/java/org/freeplane/core/ui/components/FrameResynchronizerTest.java
+    exclusive_resources: []
+    validation_resources: []
+    produces:
+      - id: I-005
+        name: LegacyFallbackConfirmation
+        signature: "LegacyTargetCandidate{sample:NativeSample,timestamp:long}; LegacyOffTargetCandidate{sample:NativeSample,awt:AwtSnapshot,timestamp:long}; immutable candidates own defensive sample/AWT copies; OriginEpisode.legacyTargetCandidate:LegacyTargetCandidate|null; legacyOffTargetCandidate:LegacyOffTargetCandidate|null; legacyTargetCandidateCount:int; legacyOffTargetCandidateCount:int; targetQualified:boolean; restoredGeometryObserved:boolean; OriginDiagnostics.legacyTargetCandidateCount:int; legacyOffTargetCandidateCount:int; originDiagnostics():OriginDiagnostics; sameStableLegacyTuple(NativeSample,NativeSample):boolean; sameLegacyCandidate(LegacyTargetCandidate,NativeSample):boolean; withinStartupTolerance(Rectangle,Rectangle):boolean; legacyConfirmationMatches(OriginEpisode,OriginTriple):boolean; one shared strict-or-legacy copied-target request authorization; legacy STARTUP_PENDING_CONFIRMATION revalidates the complete property tuple before the Task 4 publication entry point; every tolerance widens to long before subtraction and Math.abs, with inclusive 0..4 and rejection at 5 or larger in either direction"
+        sha256: b97c600f16bbf97badd0d7a3e104ebd8b1b9efb96d9162f30b1c90354a2511ae
+      - id: I-006
+        name: CompletedRestoreBehavior
+        signature: "Task5CompletedRestoreBehavior{normalControl:startup state Frame.NORMAL and saved normal geometry preserved; startupMaximized:initial Frame.MAXIMIZED_BOTH and native maximize atoms present; firstVisibleFullRestore:Frame.NORMAL with native outer frame within 4 logical pixels of the independently computed startup AWT target; normalNoSeedBehavior:preserved; FormatMenu:visible unique JMenu; NodeCore:enabled direct-child JMenu of FormatMenu; realPointer:external xdotool press/release and hover; lightweightPopup:owner is invoker owner; heavyweightPopup:distinct popup Window and shell; selectionPath:object-identity prefix [mainJMenuBar,formatMenu,formatPopup,nodeCoreMenu]}"
+        sha256: e8415da1bbd007af0a1aa4aa3b701936b2da906e62fc199e5649f36049315628
+    consumes:
+      - id: I-002
+        name: NativePropertyEvidence
+        signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+        sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+        from_task: T-002
+      - id: I-003
+        name: QualifiedStartupObservation
+        signature: "StartupObservationPhase={CLASSIFYING_TARGET,NATIVE_TARGET_QUALIFIED,ORIGIN_CANDIDATE,STARTUP_PENDING_CONFIRMATION,CLOSED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; NativeSample{shell:long,root:long,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extents:long[4]|null,extentsValid:boolean,transform:AffineTransform[6],logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],strictOuter:Rectangle,legacyOuter:Rectangle,unavailableReason:String}; AwtSnapshot{outer:Rectangle,rootOrigin:Point,available:boolean}; OriginTriple{first:NativeSample,awt:AwtSnapshot,second:NativeSample,internallyStable:boolean,outerMatches:boolean,originsMatch:boolean,firstNanos:long,awtNanos:long,secondNanos:long}; captureOriginTriple():OriginTriple; sameLongArray(long[],long[]):boolean; NativeTargetKey{shell:long,root:long,transform:double[6],strictOuter:Rectangle,legacyOuter:Rectangle,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extentsValid:boolean,extents:long[4]|null,logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],legacyExtents:int[4],legacyRawExtents:long[4]|null,legacyPropertyMetadata:LegacyPropertyMetadata|null,propertyPayloadPresent:boolean,legacyFallbackValidation:LegacyFallbackValidation}; key values are immutable defensive snapshots with null-preserving arrays and equality over every field; OriginEpisode{startupRestoreBounds:Rectangle|null,expectedNormalBounds:Rectangle|null,startupTargetSelection:StartupTargetSelection,receivedStartupSeed:boolean,admissionOriginalGeometry:Rectangle|null,originalGeometry:Rectangle|null,qualifiedNativeContext:NativeTargetKey|null,startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,observations:int,generation:long,timerGeneration:long,active:boolean}; FrameResynchronizer.notificationLifecycleGeneration:long; one counted native-AWT-native triple per callback and lifecycle generation checked before effects; sameStartupNativeKey(NativeTargetKey,NativeTargetKey):boolean; classifyStartupTransition(OriginEpisode,OriginTriple):void; originDiagnostics()->OriginDiagnostics{startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,qualifiedNativeContext:NativeTargetKey|null} with deep defensive key copy"
+        sha256: 9c4ef5e749fc74f7dd4950082e2a7006c012b356ca2f7363e4f6cfe337c17d69
+        from_task: T-003
+      - id: I-004
+        name: SeededPairPublication
+        signature: "OriginCandidate{outer:Rectangle,target:PeerSizeTarget,timestamp:long,nativeContext:NativeTargetKey,nativeLogicalClientOrigin:Point,awtRootOrigin:Point}; owned defensive copies preserve exact native/AWT origin pair and null presence; OriginEpisode{startupConfirmationQualified:boolean,publicationCallOwner:OriginEpisode|null,publicationCount:int,secondPeerRequestAttempted:boolean,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PeerSizeTarget{logicalOuterSize:Dimension,nativeClientSize:Dimension,shell:long,extents:long[4],transform:AffineTransform[6]}; OriginDiagnostics{expectedNormalBounds:Rectangle|null,normalBounds:Rectangle|null,pendingConfirmation:boolean,publicationCount:int,secondPeerRequestAttempted:boolean,nativeLogicalClientOrigin:Point|null,awtRootOrigin:Point|null,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PrincipalHarness.preflightCalls:int,peerResizeCalls:int,validationCalls:int at collaborator entry before early return; originDiagnostics():OriginDiagnostics; attempt counters cover calls to GeometryAccess.preflightPeerResize(PeerSizeTarget):PeerResizePreflight, resizePeer(int,int):boolean and requestOriginBounds(Rectangle):void before no-op, rejection, exception or owed cleanup; requests counts requestBounds/requestOriginBounds/resizePeer and excludes preflight; legacyWidthMatchesThisSample(NativeSample,int,int):boolean; rememberConfirmedStartupBounds(OriginEpisode,Rectangle):boolean; snapshots preserve closed totals"
+        sha256: 6d52fd3667b1153ca2a95b2100d2b569154d11202fc9925bcb3c8db720cd312c
+        from_task: T-004
+    interfaces:
+      produces:
+        - id: I-005
+          name: LegacyFallbackConfirmation
+          signature: "LegacyTargetCandidate{sample:NativeSample,timestamp:long}; LegacyOffTargetCandidate{sample:NativeSample,awt:AwtSnapshot,timestamp:long}; immutable candidates own defensive sample/AWT copies; OriginEpisode.legacyTargetCandidate:LegacyTargetCandidate|null; legacyOffTargetCandidate:LegacyOffTargetCandidate|null; legacyTargetCandidateCount:int; legacyOffTargetCandidateCount:int; targetQualified:boolean; restoredGeometryObserved:boolean; OriginDiagnostics.legacyTargetCandidateCount:int; legacyOffTargetCandidateCount:int; originDiagnostics():OriginDiagnostics; sameStableLegacyTuple(NativeSample,NativeSample):boolean; sameLegacyCandidate(LegacyTargetCandidate,NativeSample):boolean; withinStartupTolerance(Rectangle,Rectangle):boolean; legacyConfirmationMatches(OriginEpisode,OriginTriple):boolean; one shared strict-or-legacy copied-target request authorization; legacy STARTUP_PENDING_CONFIRMATION revalidates the complete property tuple before the Task 4 publication entry point; every tolerance widens to long before subtraction and Math.abs, with inclusive 0..4 and rejection at 5 or larger in either direction"
+          sha256: b97c600f16bbf97badd0d7a3e104ebd8b1b9efb96d9162f30b1c90354a2511ae
+        - id: I-006
+          name: CompletedRestoreBehavior
+          signature: "Task5CompletedRestoreBehavior{normalControl:startup state Frame.NORMAL and saved normal geometry preserved; startupMaximized:initial Frame.MAXIMIZED_BOTH and native maximize atoms present; firstVisibleFullRestore:Frame.NORMAL with native outer frame within 4 logical pixels of the independently computed startup AWT target; normalNoSeedBehavior:preserved; FormatMenu:visible unique JMenu; NodeCore:enabled direct-child JMenu of FormatMenu; realPointer:external xdotool press/release and hover; lightweightPopup:owner is invoker owner; heavyweightPopup:distinct popup Window and shell; selectionPath:object-identity prefix [mainJMenuBar,formatMenu,formatPopup,nodeCoreMenu]}"
+          sha256: e8415da1bbd007af0a1aa4aa3b701936b2da906e62fc199e5649f36049315628
+      consumes:
+        - id: I-002
+          name: NativePropertyEvidence
+          signature: "LegacyPropertyMetadata{status:int,actualType:long,format:int,itemCount:long,bytesAfter:long,pointerPresent:boolean,nativeLongSize:int,payloadLength:int}; immutable final fields and equality over all eight values; LegacyDecodePath={SLOTS_READ,NO_PAYLOAD,SUCCESSFUL_ABSENCE,NONZERO_STATUS,UNSUPPORTED_FORMAT,POINTER_UNAVAILABLE,TOO_FEW_ITEMS,INVALID_NATIVE_LONG_SIZE,TRUNCATED_PAYLOAD}; LegacyFallbackValidation{eligible:boolean,reason:String,decodePath:LegacyDecodePath}; NativeSample.legacyExtents:int[4]; legacyRawExtents:long[4]|null; legacyPropertyMetadata:LegacyPropertyMetadata|null; propertyPayloadPresent:boolean; legacyFallbackValidation:LegacyFallbackValidation; validateLegacyFallback(String,boolean,LegacyPropertyMetadata,long[],int[]):LegacyFallbackValidation; arrays are defensively copied and validation preserves the actual decoder path; queueObservation(PrincipalHarness,NativeSample,AwtSnapshot):void"
+          sha256: d742e0abae0bcbca7ebbec511e73469dc6f753c597ff17caf440d9d1ac49e160
+          from_task: T-002
+        - id: I-003
+          name: QualifiedStartupObservation
+          signature: "StartupObservationPhase={CLASSIFYING_TARGET,NATIVE_TARGET_QUALIFIED,ORIGIN_CANDIDATE,STARTUP_PENDING_CONFIRMATION,CLOSED}; StartupTargetSelection={NONE,STARTUP_AWT,LEARNED_LEGACY}; NativeSample{shell:long,root:long,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extents:long[4]|null,extentsValid:boolean,transform:AffineTransform[6],logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],strictOuter:Rectangle,legacyOuter:Rectangle,unavailableReason:String}; AwtSnapshot{outer:Rectangle,rootOrigin:Point,available:boolean}; OriginTriple{first:NativeSample,awt:AwtSnapshot,second:NativeSample,internallyStable:boolean,outerMatches:boolean,originsMatch:boolean,firstNanos:long,awtNanos:long,secondNanos:long}; captureOriginTriple():OriginTriple; sameLongArray(long[],long[]):boolean; NativeTargetKey{shell:long,root:long,transform:double[6],strictOuter:Rectangle,legacyOuter:Rectangle,clientX:int,clientY:int,clientWidth:int,clientHeight:int,extentsValid:boolean,extents:long[4]|null,logicalClient:Point,logicalClientSize:Dimension,logicalExtents:int[4],legacyExtents:int[4],legacyRawExtents:long[4]|null,legacyPropertyMetadata:LegacyPropertyMetadata|null,propertyPayloadPresent:boolean,legacyFallbackValidation:LegacyFallbackValidation}; key values are immutable defensive snapshots with null-preserving arrays and equality over every field; OriginEpisode{startupRestoreBounds:Rectangle|null,expectedNormalBounds:Rectangle|null,startupTargetSelection:StartupTargetSelection,receivedStartupSeed:boolean,admissionOriginalGeometry:Rectangle|null,originalGeometry:Rectangle|null,qualifiedNativeContext:NativeTargetKey|null,startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,observations:int,generation:long,timerGeneration:long,active:boolean}; FrameResynchronizer.notificationLifecycleGeneration:long; one counted native-AWT-native triple per callback and lifecycle generation checked before effects; sameStartupNativeKey(NativeTargetKey,NativeTargetKey):boolean; classifyStartupTransition(OriginEpisode,OriginTriple):void; originDiagnostics()->OriginDiagnostics{startupTargetCandidateCount:int,startupOffTargetCandidateCount:int,startupNativeTargetQualified:boolean,startupBoundsRequestStarted:boolean,startupObservationPhase:StartupObservationPhase,qualifiedNativeContext:NativeTargetKey|null} with deep defensive key copy"
+          sha256: 9c4ef5e749fc74f7dd4950082e2a7006c012b356ca2f7363e4f6cfe337c17d69
+          from_task: T-003
+        - id: I-004
+          name: SeededPairPublication
+          signature: "OriginCandidate{outer:Rectangle,target:PeerSizeTarget,timestamp:long,nativeContext:NativeTargetKey,nativeLogicalClientOrigin:Point,awtRootOrigin:Point}; owned defensive copies preserve exact native/AWT origin pair and null presence; OriginEpisode{startupConfirmationQualified:boolean,publicationCallOwner:OriginEpisode|null,publicationCount:int,secondPeerRequestAttempted:boolean,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PeerSizeTarget{logicalOuterSize:Dimension,nativeClientSize:Dimension,shell:long,extents:long[4],transform:AffineTransform[6]}; OriginDiagnostics{expectedNormalBounds:Rectangle|null,normalBounds:Rectangle|null,pendingConfirmation:boolean,publicationCount:int,secondPeerRequestAttempted:boolean,nativeLogicalClientOrigin:Point|null,awtRootOrigin:Point|null,requests:int,repairAttempts:int,preflightAttempts:int,peerResizeAttempts:int,originBoundsRequestAttempts:int}; PrincipalHarness.preflightCalls:int,peerResizeCalls:int,validationCalls:int at collaborator entry before early return; originDiagnostics():OriginDiagnostics; attempt counters cover calls to GeometryAccess.preflightPeerResize(PeerSizeTarget):PeerResizePreflight, resizePeer(int,int):boolean and requestOriginBounds(Rectangle):void before no-op, rejection, exception or owed cleanup; requests counts requestBounds/requestOriginBounds/resizePeer and excludes preflight; legacyWidthMatchesThisSample(NativeSample,int,int):boolean; rememberConfirmedStartupBounds(OriginEpisode,Rectangle):boolean; snapshots preserve closed totals"
+          sha256: 6d52fd3667b1153ca2a95b2100d2b569154d11202fc9925bcb3c8db720cd312c
+          from_task: T-004
+    validation:
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerPopupFactoryTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.main.application.FrameMenuBarInstallerTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerPopupFactoryTest", "--tests", "org.freeplane.main.application.FrameMenuBarInstallerTest"]
+        cwd: .
+        timeout_seconds: 1200
+  - id: T-006
+    plan_task: 6
+    title: Prove the repaired menu in isolated Java 11 X11
+    tier: Capable
+    lane: acceptance
+    sequence: 1
+    category: managed Java 11 X11 and packaging verification
+    depends_on: [T-005]
+    dependency_reasons:
+      - task_id: T-005
+        reason: provides the completed classifier, pair, property fallback and publication behavior exercised by the two real application profiles.
+    owns:
+      - .github/scripts/accept-startup-maximized-menu-restore.py
+      - freeplane/src/test/java/org/freeplane/core/ui/components/StartupMaximizedMenuAcceptanceAgent.java
+    exclusive_resources: []
+    validation_resources: []
+    produces:
+      - id: I-007
+        name: ManagedX11AcceptanceOutputs
+        signature: "CLI:python3 .github/scripts/accept-startup-maximized-menu-restore.py --archive DIST/freeplane_bin-1.13.6.zip [--include-edge-normalization]; StartupMaximizedMenuAcceptanceAgent.premain(String,Instrumentation):void; protocol:schema1, one outstanding request, increasing echoed request ID, commands inspect/set-popup-weight/close-popups/normal-exit; main(argv=None):int; durableResult:schema1 under freeplane/build/evidence/startup-maximized-menu-restore/<unique-child>"
+        sha256: a066b7cd9ee34e00c514d2448d7dc724d7f96f124055c8f769b92c4593556964
+    consumes:
+      - id: I-006
+        name: CompletedRestoreBehavior
+        signature: "Task5CompletedRestoreBehavior{normalControl:startup state Frame.NORMAL and saved normal geometry preserved; startupMaximized:initial Frame.MAXIMIZED_BOTH and native maximize atoms present; firstVisibleFullRestore:Frame.NORMAL with native outer frame within 4 logical pixels of the independently computed startup AWT target; normalNoSeedBehavior:preserved; FormatMenu:visible unique JMenu; NodeCore:enabled direct-child JMenu of FormatMenu; realPointer:external xdotool press/release and hover; lightweightPopup:owner is invoker owner; heavyweightPopup:distinct popup Window and shell; selectionPath:object-identity prefix [mainJMenuBar,formatMenu,formatPopup,nodeCoreMenu]}"
+        sha256: e8415da1bbd007af0a1aa4aa3b701936b2da906e62fc199e5649f36049315628
+        from_task: T-005
+    interfaces:
+      produces:
+        - id: I-007
+          name: ManagedX11AcceptanceOutputs
+          signature: "CLI:python3 .github/scripts/accept-startup-maximized-menu-restore.py --archive DIST/freeplane_bin-1.13.6.zip [--include-edge-normalization]; StartupMaximizedMenuAcceptanceAgent.premain(String,Instrumentation):void; protocol:schema1, one outstanding request, increasing echoed request ID, commands inspect/set-popup-weight/close-popups/normal-exit; main(argv=None):int; durableResult:schema1 under freeplane/build/evidence/startup-maximized-menu-restore/<unique-child>"
+          sha256: a066b7cd9ee34e00c514d2448d7dc724d7f96f124055c8f769b92c4593556964
+      consumes:
+        - id: I-006
+          name: CompletedRestoreBehavior
+          signature: "Task5CompletedRestoreBehavior{normalControl:startup state Frame.NORMAL and saved normal geometry preserved; startupMaximized:initial Frame.MAXIMIZED_BOTH and native maximize atoms present; firstVisibleFullRestore:Frame.NORMAL with native outer frame within 4 logical pixels of the independently computed startup AWT target; normalNoSeedBehavior:preserved; FormatMenu:visible unique JMenu; NodeCore:enabled direct-child JMenu of FormatMenu; realPointer:external xdotool press/release and hover; lightweightPopup:owner is invoker owner; heavyweightPopup:distinct popup Window and shell; selectionPath:object-identity prefix [mainJMenuBar,formatMenu,formatPopup,nodeCoreMenu]}"
+          sha256: e8415da1bbd007af0a1aa4aa3b701936b2da906e62fc199e5649f36049315628
+          from_task: T-005
+    validation:
+      - argv: ["/usr/bin/python3", "-c", "from contextlib import ExitStack, redirect_stderr, redirect_stdout\nfrom io import StringIO\nimport importlib.util\nimport json\nimport os\nfrom pathlib import Path\nimport sys\nimport tempfile\nfrom unittest.mock import patch\n\nrunner_path = Path(\".github/scripts/accept-startup-maximized-menu-restore.py\")\nmissing_archive = Path(\"/tmp/missing-freeplane_bin-1.13.6.zip\")\nevidence_root = Path(\"freeplane/build/evidence/startup-maximized-menu-restore\")\nevidence_root.mkdir(parents=True, exist_ok=True)\nevidence_dir = Path(tempfile.mkdtemp(prefix=\"task-6-missing-archive.\", dir=str(evidence_root)))\nrunner_evidence_root = evidence_root\n\ndef child_evidence(root):\n    if not root.is_dir():\n        return set()\n    return {str(path.resolve()) for path in root.iterdir() if path.is_dir()}\n\nif missing_archive.exists():\n    raise SystemExit(f\"expected missing archive exists: {missing_archive}\")\nrunner_evidence_before = child_evidence(runner_evidence_root)\nchild_launch_attempts = []\n\ndef reject_child_launch(api):\n    def reject(*args, **kwargs):\n        child_launch_attempts.append({\"api\": api, \"args\": repr(args)})\n        raise RuntimeError(f\"child launch blocked by regression guard: {api}\")\n    return reject\n\nmodule_return = None\nmodule_stdout = \"\"\nmodule_stderr = \"\"\nfailure = None\ntry:\n    with ExitStack() as guards:\n        guards.enter_context(patch(\"subprocess.Popen\", side_effect=reject_child_launch(\"subprocess.Popen\")))\n        for api in (\"fork\", \"forkpty\", \"posix_spawn\", \"posix_spawnp\", \"system\", \"popen\", \"spawnl\", \"spawnle\", \"spawnlp\", \"spawnlpe\", \"spawnv\", \"spawnve\", \"spawnvp\", \"spawnvpe\", \"_exit\", \"execl\", \"execle\", \"execlp\", \"execv\", \"execve\", \"execvp\", \"execvpe\"):\n            if hasattr(os, api):\n                guards.enter_context(patch.object(os, api, side_effect=reject_child_launch(f\"os.{api}\")))\n        spec = importlib.util.spec_from_file_location(\"startup_acceptance\", runner_path)\n        if spec is None or spec.loader is None:\n            raise RuntimeError(f\"could not load runner module from {runner_path}\")\n        module = importlib.util.module_from_spec(spec)\n        sys.modules[spec.name] = module\n        spec.loader.exec_module(module)\n        captured_stdout = StringIO()\n        captured_stderr = StringIO()\n        try:\n            with redirect_stdout(captured_stdout), redirect_stderr(captured_stderr):\n                module_return = module.main([\"--archive\", \"/tmp/missing-freeplane_bin-1.13.6.zip\"])\n        finally:\n            module_stdout = captured_stdout.getvalue()\n            module_stderr = captured_stderr.getvalue()\nexcept BaseException as error:\n    failure = f\"{type(error).__name__}: {error}\"\n\nrunner_evidence_after = child_evidence(runner_evidence_root)\nrecord = {\n    \"python_argv\": list(getattr(sys, \"orig_argv\", sys.argv)),\n    \"resolved_cwd\": str(Path.cwd().resolve()),\n    \"main_argv\": [\"--archive\", \"/tmp/missing-freeplane_bin-1.13.6.zip\"],\n    \"main_return\": module_return,\n    \"module_stdout\": module_stdout,\n    \"module_stderr\": module_stderr,\n    \"failure\": failure,\n    \"blocked_child_launch_attempts\": child_launch_attempts,\n    \"runner_evidence_paths\": sorted(runner_evidence_after - runner_evidence_before),\n}\n(evidence_dir / \"run.json\").write_text(json.dumps(record, indent=2) + \"\\n\", encoding=\"utf-8\")\nif failure is not None:\n    raise SystemExit(failure)\nif module_return != 2:\n    raise SystemExit(f\"expected module.main to return exactly 2, got {module_return!r}\")\nexpected_marker = \"archive-preflight: missing /tmp/missing-freeplane_bin-1.13.6.zip\"\nif module_stderr.splitlines() != [expected_marker]:\n    raise SystemExit(f\"expected exact archive preflight marker, got {module_stderr!r}\")\nif child_launch_attempts:\n    raise SystemExit(f\"runner attempted child creation: {child_launch_attempts!r}\")\n"]
+        cwd: .
+        timeout_seconds: 60
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerPopupFactoryTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.main.application.FrameMenuBarInstallerTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/run-x11-gradle.py", "--", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:test", "--info", "--rerun-tasks", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerTest", "--tests", "org.freeplane.core.ui.components.FrameResynchronizerPopupFactoryTest", "--tests", "org.freeplane.main.application.FrameMenuBarInstallerTest"]
+        cwd: .
+        timeout_seconds: 1200
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle", ":freeplane:compileTestJava", "binZip", "-x", "test", "-x", "docletTest", "-x", "javascriptTest", "-x", "browserTest"]
+        cwd: .
+        timeout_seconds: 1800
+      - argv: ["/usr/bin/env", "JAVA_HOME=/usr/lib/jvm/java-21-openjdk", "PATH=/usr/lib/jvm/java-21-openjdk/bin:/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", "-c", "import subprocess\nimport sys\n\njavap = \"/usr/lib/jvm/java-21-openjdk/bin/javap\"\nclass_files = [\n    \"freeplane/build/classes/java/test/org/freeplane/core/ui/components/StartupMaximizedMenuAcceptanceAgent.class\",\n    \"freeplane/build/classes/java/main/org/freeplane/core/ui/components/FrameResynchronizer.class\",\n]\nfor class_file in class_files:\n    result = subprocess.run([javap, \"-verbose\", class_file], capture_output=True, text=True, check=False)\n    if result.returncode != 0:\n        raise SystemExit(f\"javap failed for {class_file}: {result.stderr}\")\n    if \"major version: 52\" not in result.stdout:\n        raise SystemExit(f\"class does not target major version 52: {class_file}\")\n"]
+        cwd: .
+        timeout_seconds: 60
+      - argv: ["/usr/bin/env", "JAVA11_HOME=/usr/lib/jvm/java-11-openjdk", "PATH=/home/henry/.pi/agent/bin:/home/henry/.nvm/versions/node/v24.16.0/bin:/home/henry/.local/bin:/usr/lib/ccache:/home/henry/bin:/home/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/opt/android-sdk/platform-tools:/usr/lib/jvm/default/bin:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl", "/usr/bin/python3", ".github/scripts/accept-startup-maximized-menu-restore.py", "--archive", "DIST/freeplane_bin-1.13.6.zip"]
+        cwd: .
+        timeout_seconds: 210
