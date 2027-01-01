@@ -1308,11 +1308,112 @@ Begin a separate cleanup phase on primary completion or failure, and no later th
 
 The sequential allowances total `5 + 2 + 2 + 2 == 11` seconds. Primary work has at most 169 seconds from `RUN_STARTED`, so primary plus cleanup remains within 180 seconds. Check and record final process state and publish accumulated evidence within the cleanup deadline. Every cleanup wait and control-channel exchange uses its slot's remaining time. If a process survives a slot, preserve its verified identity and timeout evidence, attempt the remaining permitted escalation without a new wait allowance, and record cleanup code 18. Retain the original primary code independently. Final code is 18 if cleanup failed, otherwise the primary code. Never replace a primary failure with cleanup success or discard either failure's raw evidence. Never signal inherited session or PM processes.
 
-Document and return these exact runner codes. `0` passes all required profiles/trials and cleanup. `2` means a required executable, Java version, exact archive, bridge class or display fixture is unavailable. `10` means extraction or bridge packaging failed. `11` means application startup, locale, Java or LAF verification failed. `12` means restore state or native outer geometry failed. `13` means a required or unique menu component failed. `14` means popup creation, actual weight/owner mapping or placement failed. `15` means selected component identities differ. `16` means a named deadline expired. `17` means agent channel or EDT request failed. `18` means owned-process cleanup exceeded its deadline. `19` means an unexpected runner error occurred. Print the failed stage and observed facts to stderr, and preserve a preceding primary failure separately from cleanup failure.
+Document and return these exact runner codes. `0` passes all required profiles/trials and cleanup. Before checking any other prerequisite, validate the requested archive. If it is missing, resolve its path and return `2` after printing exactly one stderr line of the form `archive-preflight: missing <resolved archive path>`. For the supplied missing path, the line must be exactly `archive-preflight: missing /tmp/missing-freeplane_bin-1.13.6.zip`. `2` means a required executable, Java version, exact archive, bridge class or display fixture is unavailable. `10` means extraction or bridge packaging failed. `11` means application startup, locale, Java or LAF verification failed. `12` means restore state or native outer geometry failed. `13` means a required or unique menu component failed. `14` means popup creation, actual weight/owner mapping or placement failed. `15` means selected component identities differ. `16` means a named deadline expired. `17` means agent channel or EDT request failed. `18` means owned-process cleanup exceeded its deadline. `19` means an unexpected runner error occurred. Print the failed stage and observed facts to stderr, and preserve a preceding primary failure separately from cleanup failure.
 
 - [ ] **Step 4: Run final deterministic, Java 8, package and live acceptance gates**
 
-Run these complete Java 21 diagnostic commands from the worktree root, first each class independently and then the combined selection. `--rerun-tasks` requires fresh execution for each selection.
+After implementing the runner in Step 3, run this green missing-archive CLI regression. It requires `module.main` to return exactly 2, requires the archive-specific preflight marker in its captured stderr, and records a failure if any child-launch API is attempted. The command keeps its exact outer argv, `main` argv and result, blocked child-launch attempts, runner evidence paths, outer process stdout/stderr files, captured `module.main` stdout/stderr strings in `run.json` and Python process exit in a fresh directory under `freeplane/build/evidence/startup-maximized-menu-restore/`.
+
+```sh
+evidence_root="$PWD/freeplane/build/evidence/startup-maximized-menu-restore"
+mkdir -p "$evidence_root"
+evidence_dir="$(mktemp -d "$evidence_root/task-6-missing-archive.XXXXXX")"
+printf '%s\0' python3 - "$evidence_dir" > "$evidence_dir/python-argv.nul"
+if python3 - "$evidence_dir" > "$evidence_dir/stdout.log" 2> "$evidence_dir/stderr.log" <<'PY'
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from io import StringIO
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from unittest.mock import patch
+
+script = Path(".github/scripts/accept-startup-maximized-menu-restore.py")
+missing_archive = Path("/tmp/missing-freeplane_bin-1.13.6.zip")
+if missing_archive.exists():
+    raise SystemExit(f"expected missing archive exists: {missing_archive}")
+evidence_dir = Path(sys.argv[1])
+runner_evidence_root = Path("freeplane/build/evidence/startup-maximized-menu-restore")
+
+def child_evidence(root):
+    if not root.is_dir():
+        return set()
+    return {str(path.resolve()) for path in root.iterdir() if path.is_dir()}
+
+runner_evidence_before = child_evidence(runner_evidence_root)
+child_launch_attempts = []
+
+def reject_child_launch(api):
+    def reject(*args, **kwargs):
+        child_launch_attempts.append({"api": api, "args": repr(args)})
+        raise RuntimeError(f"child launch blocked by regression guard: {api}")
+    return reject
+
+module_return = None
+module_stdout = ""
+module_stderr = ""
+failure = None
+try:
+    with ExitStack() as guards:
+        guards.enter_context(patch("subprocess.Popen",
+                                   side_effect=reject_child_launch("subprocess.Popen")))
+        for api in ("fork", "forkpty", "posix_spawn", "posix_spawnp", "system", "popen",
+                    "spawnl", "spawnle", "spawnlp", "spawnlpe", "spawnv", "spawnve", "spawnvp",
+                    "spawnvpe", "_exit", "execl", "execle", "execlp", "execv", "execve",
+                    "execvp", "execvpe"):
+            if hasattr(os, api):
+                guards.enter_context(patch.object(os, api, side_effect=reject_child_launch(f"os.{api}")))
+        spec = importlib.util.spec_from_file_location("startup_acceptance", script)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"could not load runner module from {script}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        captured_stdout = StringIO()
+        captured_stderr = StringIO()
+        try:
+            with redirect_stdout(captured_stdout), redirect_stderr(captured_stderr):
+                module_return = module.main(["--archive", "/tmp/missing-freeplane_bin-1.13.6.zip"])
+        finally:
+            module_stdout = captured_stdout.getvalue()
+            module_stderr = captured_stderr.getvalue()
+except BaseException as error:
+    failure = f"{type(error).__name__}: {error}"
+
+runner_evidence_after = child_evidence(runner_evidence_root)
+record = {
+    "python_argv": ["python3", "-", str(evidence_dir)],
+    "main_argv": ["--archive", "/tmp/missing-freeplane_bin-1.13.6.zip"],
+    "main_return": module_return,
+    "module_stdout": module_stdout,
+    "module_stderr": module_stderr,
+    "failure": failure,
+    "blocked_child_launch_attempts": child_launch_attempts,
+    "runner_evidence_paths": sorted(runner_evidence_after - runner_evidence_before),
+}
+(evidence_dir / "run.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+if failure is not None:
+    raise SystemExit(failure)
+if module_return != 2:
+    raise SystemExit(f"expected module.main to return exactly 2, got {module_return!r}")
+expected_archive_marker = "archive-preflight: missing /tmp/missing-freeplane_bin-1.13.6.zip"
+if expected_archive_marker not in module_stderr.splitlines():
+    raise SystemExit(f"expected exact archive preflight marker in module stderr, got {module_stderr!r}")
+if child_launch_attempts:
+    raise SystemExit(f"runner attempted child creation: {child_launch_attempts!r}")
+PY
+then
+    status=0
+else
+    status=$?
+fi
+printf '%s\n' "$status" > "$evidence_dir/exit-status.txt"
+test "$status" -eq 0
+```
+
+Run these complete Java 21 diagnostic commands from the currently executing Task 6 worktree, first each class independently and then the combined selection. During candidate validation, the currently executing worktree is the staged candidate worktree. Resolve the working directory for each invocation to that worktree's absolute root and record that resolved cwd with the invocation's evidence. Resolve all source files, the `.github/scripts/run-x11-gradle.py` wrapper, JUnit XML, package, class files and evidence paths from that same current worktree. Keep the same absolute Gradle path `/home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle`. `--rerun-tasks` requires fresh execution for each selection.
 
 ```sh
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PATH python3 .github/scripts/run-x11-gradle.py -- /home/henry/.local/share/gradle/gradle-9.1.0/bin/gradle :freeplane:test --info --rerun-tasks \
@@ -1330,7 +1431,7 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk PATH=/usr/lib/jvm/java-21-openjdk/bin:$PA
   --tests org.freeplane.main.application.FrameMenuBarInstallerTest
 ```
 
-For every invocation retain its exact argv, Java version, exit status and separate unfiltered stdout/stderr logs under a distinct worktree-local evidence directory. Copy that invocation's `freeplane/build/test-results/test/TEST-*.xml` into the same directory before the next command replaces the Gradle results. Inspect the unfiltered output for exception names and stack frames and report XML test/failure/error/skip counts separately for all four selections. Retain every failed attempt as well as a later passing rerun. A display skip is unexecuted coverage. Include these diagnostic commands, logs, XML copies and counts in the acceptance evidence.
+For the four Gradle invocations, use one unique worktree-local evidence directory under that current worktree, with a distinct child directory for each selection. In each child, retain its `resolved_cwd` as the absolute path of the currently executing worktree, exact argv, selected Java 21 version, exit status and separate unfiltered stdout/stderr logs. Before starting the next Gradle command, copy that invocation's `freeplane/build/test-results/test/TEST-*.xml` files into its child directory. Inspect the unfiltered output for exception names and stack frames and report XML test/failure/error/skip counts separately for all four selections. Retain every failed attempt as well as a later passing rerun. A display skip is unexecuted coverage. Include the green missing-archive command's `run.json`, exact argv, exit status and stdout/stderr alongside the Gradle evidence in the acceptance evidence. Do not add a dependency edge or resource lease for this worktree-locality requirement.
 
 Build and package with Java 21. The command excludes the standard and named custom test tasks while `binZip` builds all subprojects.
 
